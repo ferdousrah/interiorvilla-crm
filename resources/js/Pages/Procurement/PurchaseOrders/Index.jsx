@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import Pagination from '@/Components/Pagination';
 import { formatDate, formatBDT } from '@/utils/formatters';
 import { PlusIcon, EyeIcon } from '@heroicons/react/24/outline';
 
@@ -59,6 +60,7 @@ export default function PurchasesIndex({ purchaseOrders }) {
                         </tbody>
                     </table>
                 </div>
+                <Pagination data={purchaseOrders} />
             </div>
         </AppLayout>
     );

@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { PlusIcon, EyeIcon, PencilIcon } from '@heroicons/react/24/outline';
 
@@ -8,7 +9,7 @@ export default function EmployeesIndex({ employees }) {
     return (
         <AppLayout>
             <Head title="Employees" />
-            <PageHeader title="Employees" subtitle={`${(employees.data ?? employees).length} employees`}>
+            <PageHeader title="Employees" subtitle={`${employees.total ?? (employees.data ?? employees).length} employees`}>
                 <Link href={route('hr.employees.create')} className="btn btn-primary flex items-center gap-2">
                     <PlusIcon className="w-4 h-4" /> New Employee
                 </Link>
@@ -45,6 +46,7 @@ export default function EmployeesIndex({ employees }) {
                         </tbody>
                     </table>
                 </div>
+                <Pagination data={employees} />
             </div>
         </AppLayout>
     );

@@ -13,7 +13,7 @@ class VendorController extends Controller {
         $this->authorize('viewAny', Vendor::class);
         $vendors = Vendor::when($request->search, fn($q,$s)=>$q->where('name','like',"%$s%"))
             ->when($request->type, fn($q,$t)=>$q->where('type',$t))
-            ->paginate(25)->withQueryString();
+            ->orderBy('code')->paginate(25)->withQueryString();
         return Inertia::render('Procurement/Vendors/Index', ['vendors'=>$vendors,'filters'=>$request->only(['search','type'])]);
     }
     public function create() { $this->authorize('create',Vendor::class); return Inertia::render('Procurement/Vendors/Create',['categories'=>$this->categoryList()]); }

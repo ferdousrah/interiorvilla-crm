@@ -1,11 +1,15 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
-import { formatDate, formatDateTime } from '@/utils/formatters';
+import { formatDate } from '@/utils/formatters';
 import { PencilIcon, ExclamationTriangleIcon, XCircleIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
-const TX_COLORS = { receipt: 'success', issue: 'danger', adjustment: 'warning', transfer: 'info' };
+const TX_COLORS = {
+    opening: 'gray', purchase: 'success', return_from_project: 'success', transfer_in: 'info', transfer_out: 'info',
+    project_issue: 'danger', damage: 'danger', waste: 'danger', adjustment: 'warning',
+};
 
 const STOCK_STATUS = {
     out: { label: 'Out of Stock', cls: 'bg-red-100 text-red-700 border-red-200',     icon: XCircleIcon,             valueCls: 'text-red-700' },
@@ -13,8 +17,8 @@ const STOCK_STATUS = {
     ok:  { label: 'In Stock',     cls: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: CheckCircleIcon, valueCls: 'text-emerald-700' },
 };
 
-export default function InventoryItemShow({ item }) {
-    const transactions = item.stockTransactions ?? [];
+export default function InventoryItemShow({ item, transactions: page }) {
+    const transactions = page?.data ?? [];
     const statusKey = item.stock_status ?? 'ok';
     const status = STOCK_STATUS[statusKey];
     const StatusIcon = status.icon;
@@ -72,22 +76,25 @@ export default function InventoryItemShow({ item }) {
                                     <th className="text-left pb-2">Date</th>
                                     <th className="text-left pb-2">Type</th>
                                     <th className="text-left pb-2">Qty</th>
-                                    <th className="text-left pb-2">Reference</th>
+                                    <th className="text-left pb-2">Warehouse</th>
+                                    <th className="text-left pb-2">Project / Note</th>
                                 </tr></thead>
                                 <tbody className="divide-y divide-gray-50">
                                     {transactions.map(tx => (
                                         <tr key={tx.id}>
-                                            <td className="py-2">{formatDateTime(tx.transaction_date)}</td>
-                                            <td className="py-2"><Badge variant={TX_COLORS[tx.type] ?? 'gray'}>{tx.type}</Badge></td>
-                                            <td className={`py-2 font-semibold ${tx.type === 'receipt' ? 'text-green-700' : 'text-red-700'}`}>
-                                                {tx.type === 'receipt' ? '+' : '-'}{tx.quantity}
+                                            <td className="py-2">{formatDate(tx.transaction_date)}</td>
+                                            <td className="py-2"><Badge variant={TX_COLORS[tx.type] ?? 'gray'}>{tx.type.replace(/_/g, ' ')}</Badge></td>
+                                            <td className={`py-2 font-semibold ${Number(tx.quantity) >= 0 ? 'text-green-700' : 'text-red-700'}`}>
+                                                {Number(tx.quantity) >= 0 ? '+' : ''}{tx.quantity}
                                             </td>
-                                            <td className="py-2 text-gray-500">{tx.reference ?? '—'}</td>
+                                            <td className="py-2 text-gray-500">{tx.warehouse?.name ?? '—'}</td>
+                                            <td className="py-2 text-gray-500">{[tx.project?.name, tx.notes].filter(Boolean).join(' · ') || '—'}</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                         )}
+                        <Pagination data={page} />
                     </div>
                 </div>
                 </div>

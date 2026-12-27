@@ -35,7 +35,7 @@ class CostEstimationController extends Controller
             $query->where('status', $status);
         }
 
-        $estimations = $query->orderByDesc('created_at')->paginate(20)->withQueryString();
+        $estimations = $query->orderByDesc('created_at')->orderByDesc('id')->paginate(20)->withQueryString();
 
         return Inertia::render('CostEstimations/Index', [
             'estimations' => $estimations,

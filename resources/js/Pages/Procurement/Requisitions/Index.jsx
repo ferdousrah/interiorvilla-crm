@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { formatDate, formatBDT } from '@/utils/formatters';
 import { PlusIcon, EyeIcon } from '@heroicons/react/24/outline';
@@ -9,7 +10,7 @@ export default function RequisitionsIndex({ requisitions }) {
     return (
         <AppLayout>
             <Head title="Purchase Requisitions" />
-            <PageHeader title="Purchase Requisitions" subtitle={`${(requisitions.data ?? requisitions).length} requisitions`}>
+            <PageHeader title="Purchase Requisitions" subtitle={`${requisitions.total ?? (requisitions.data ?? requisitions).length} requisitions`}>
                 <Link href={route('procurement.requisitions.create')} className="btn btn-primary flex items-center gap-2">
                     <PlusIcon className="w-4 h-4" /> New Requisition
                 </Link>
@@ -43,6 +44,7 @@ export default function RequisitionsIndex({ requisitions }) {
                         </tbody>
                     </table>
                 </div>
+                <Pagination data={requisitions} />
             </div>
         </AppLayout>
     );

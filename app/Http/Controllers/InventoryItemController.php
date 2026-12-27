@@ -132,7 +132,7 @@ class InventoryItemController extends Controller
 
         $transactions = \App\Models\StockTransaction::with(['warehouse', 'project', 'createdBy'])
             ->where('inventory_item_id', $item->id)
-            ->orderByDesc('transaction_date')
+            ->orderByDesc('transaction_date')->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(25);
 
         return Inertia::render('Inventory/Items/Show', [

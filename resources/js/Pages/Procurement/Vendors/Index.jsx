@@ -3,12 +3,13 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import { PlusIcon, EyeIcon, PencilIcon } from '@heroicons/react/24/outline';
 import Badge from '@/Components/Badge';
+import Pagination from '@/Components/Pagination';
 
 export default function VendorsIndex({ vendors }) {
     return (
         <AppLayout>
             <Head title="Vendors" />
-            <PageHeader title="Vendors" subtitle={`${(vendors.data ?? vendors).length} vendors`}>
+            <PageHeader title="Vendors" subtitle={`${vendors.total ?? (vendors.data ?? vendors).length} vendors`}>
                 <Link href={route('procurement.vendors.create')} className="btn btn-primary flex items-center gap-2">
                     <PlusIcon className="w-4 h-4" /> New Vendor
                 </Link>
@@ -44,6 +45,7 @@ export default function VendorsIndex({ vendors }) {
                         </tbody>
                     </table>
                 </div>
+                <Pagination data={vendors} />
             </div>
         </AppLayout>
     );

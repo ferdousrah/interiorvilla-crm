@@ -50,13 +50,22 @@ const colorMap = {
     daily_labour: 'bg-gray-100 text-gray-700',
 };
 
+// Generic tones, for <Badge variant="success">Active</Badge>
+const variantMap = {
+    success: 'bg-green-100 text-green-800',
+    info: 'bg-blue-100 text-blue-800',
+    warning: 'bg-amber-100 text-amber-800',
+    danger: 'bg-red-100 text-red-800',
+    gray: 'bg-gray-100 text-gray-700',
+};
+
 const labelMap = {
     contacted: 'Meeting',
 };
 
-export default function Badge({ status, label, className = '' }) {
-    const color = colorMap[status] || 'bg-gray-100 text-gray-700';
-    const text = label || labelMap[status] || status?.replace(/_/g, ' ');
+export default function Badge({ status, label, variant, className = '', children }) {
+    const color = variantMap[variant] || colorMap[status] || 'bg-gray-100 text-gray-700';
+    const text = children ?? (label || labelMap[status] || status?.replace(/_/g, ' '));
 
     return (
         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium capitalize ${color} ${className}`}>

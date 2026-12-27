@@ -3,6 +3,7 @@ import { useState, useMemo } from 'react';
 import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import Pagination from '@/Components/Pagination';
 import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
 import { PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, Cog6ToothIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
@@ -127,6 +128,7 @@ export default function MaterialsIndex(props) {
                         </tbody>
                     </table>
                 </div>
+                <Pagination data={materials} />
             </div>
 
             <MaterialModal

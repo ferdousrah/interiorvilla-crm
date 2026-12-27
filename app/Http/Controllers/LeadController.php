@@ -278,7 +278,7 @@ class LeadController extends Controller
             });
         }
 
-        $leads = $query->orderBy('follow_up_at')->paginate(25);
+        $leads = $query->orderBy('follow_up_at')->orderBy('id')->paginate(25);
 
         return Inertia::render('CRM/FollowUps', [
             'leads' => $leads,

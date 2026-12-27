@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { formatDate } from '@/utils/formatters';
 import { CheckIcon } from '@heroicons/react/24/outline';
@@ -39,6 +40,7 @@ export default function FollowUps({ leads }) {
                         </div>
                     ))}
                 </div>
+                <Pagination data={leads} />
             </div>
         </AppLayout>
     );

@@ -192,7 +192,7 @@ class InvoiceController extends Controller
             ->when($request->status, fn($q, $s) => $q->where('status', $s))
             ->when($request->client_id, fn($q, $c) => $q->where('client_id', $c))
             ->when($request->lead_id, fn($q, $l) => $q->where('lead_id', $l))
-            ->orderByDesc('invoice_date')
+            ->orderByDesc('invoice_date')->orderByDesc('id')
             ->paginate(25)->withQueryString();
 
         return Inertia::render('Accounts/Invoices/Index', [

@@ -24,7 +24,7 @@ class ProjectController extends Controller
             ->when($request->status, fn($q, $s) => $q->where('status', $s))
             ->when($request->type, fn($q, $t) => $q->where('type', $t))
             ->when($request->site_engineer, fn($q, $se) => $q->where('site_engineer_id', $se))
-            ->orderByDesc('created_at')
+            ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(25)
             ->withQueryString();
 

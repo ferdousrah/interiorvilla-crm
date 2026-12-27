@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { PlusIcon } from '@heroicons/react/24/outline';
@@ -23,7 +24,7 @@ export default function ProjectsIndex({ projects, filters }) {
     return (
         <AppLayout>
             <Head title="Projects" />
-            <PageHeader title="Projects" subtitle={`${(projects.data ?? projects).length} projects`}>
+            <PageHeader title="Projects" subtitle={`${projects.total ?? (projects.data ?? projects).length} projects`}>
                 <Link href={route('projects.create')} className="btn btn-primary flex items-center gap-2">
                     <PlusIcon className="w-4 h-4" /> New Project
                 </Link>
@@ -78,6 +79,7 @@ export default function ProjectsIndex({ projects, filters }) {
                         <div className="col-span-3 text-center py-12 text-gray-400">No projects found.</div>
                     )}
                 </div>
+                <Pagination data={projects} />
             </div>
         </AppLayout>
     );

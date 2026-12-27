@@ -22,7 +22,7 @@ class EmployeeController extends Controller
             ->when($request->department, fn($q, $d) => $q->where('department', $d))
             ->when($request->employment_type, fn($q, $t) => $q->where('employment_type', $t))
             ->when($request->filled('is_active'), fn($q) => $q->where('is_active', $request->boolean('is_active')))
-            ->orderByDesc('created_at')
+            ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(25)->withQueryString();
 
         return Inertia::render('HR/Employees/Index', [

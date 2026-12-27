@@ -30,7 +30,7 @@ class PurchaseOrderController extends Controller
         $pos = PurchaseOrder::with(['vendor', 'project', 'warehouse'])->withSum('payments', 'amount')
             ->when($request->status, fn($q, $s) => $q->where('status', $s))
             ->when($request->vendor_id, fn($q, $v) => $q->where('vendor_id', $v))
-            ->orderByDesc('created_at')
+            ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(25)->withQueryString();
 
         return Inertia::render('Procurement/PurchaseOrders/Index', [

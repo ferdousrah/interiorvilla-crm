@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { PlusIcon, EyeIcon } from '@heroicons/react/24/outline';
@@ -17,7 +18,7 @@ export default function InvoicesIndex({ invoices, filters }) {
     return (
         <AppLayout>
             <Head title="Invoices" />
-            <PageHeader title="Invoices" subtitle={`${(invoices.data ?? invoices).length} invoices`}>
+            <PageHeader title="Invoices" subtitle={`${invoices.total ?? (invoices.data ?? invoices).length} invoices`}>
                 <Link href={route('accounts.invoices.create')} className="btn btn-primary flex items-center gap-2">
                     <PlusIcon className="w-4 h-4" /> New Invoice
                 </Link>
@@ -62,6 +63,7 @@ export default function InvoicesIndex({ invoices, filters }) {
                         </tbody>
                     </table>
                 </div>
+                <Pagination data={invoices} />
             </div>
         </AppLayout>
     );

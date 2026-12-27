@@ -27,7 +27,7 @@ class MaterialController extends Controller
             $query->where('category', $category);
         }
 
-        $materials = $query->paginate(30)->withQueryString();
+        $materials = $query->orderBy('id')->paginate(30)->withQueryString();
 
         return Inertia::render('Settings/Materials/Index', [
             'materials'         => $materials,

@@ -22,7 +22,7 @@ class RequisitionController extends Controller
         $requisitions = PurchaseRequisition::with(['project', 'requestedBy', 'items'])
             ->when($request->status, fn($q, $s) => $q->where('status', $s))
             ->when($request->project_id, fn($q, $p) => $q->where('project_id', $p))
-            ->orderByDesc('created_at')
+            ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(25)->withQueryString();
 
         return Inertia::render('Procurement/Requisitions/Index', [

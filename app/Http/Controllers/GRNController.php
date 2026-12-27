@@ -22,7 +22,7 @@ class GRNController extends Controller
         $this->authorize('viewAny', \App\Models\Vendor::class);
 
         $grns = GoodsReceiptNote::with(['purchaseOrder.vendor', 'receivedBy', 'warehouse'])
-            ->orderByDesc('created_at')
+            ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(25)->withQueryString();
 
         return Inertia::render('Procurement/GRN/Index', ['grns' => $grns]);

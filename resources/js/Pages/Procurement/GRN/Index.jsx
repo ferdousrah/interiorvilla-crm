@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { formatDate } from '@/utils/formatters';
 import { PlusIcon, EyeIcon } from '@heroicons/react/24/outline';
@@ -9,7 +10,7 @@ export default function GRNIndex({ grns }) {
     return (
         <AppLayout>
             <Head title="Goods Received Notes" />
-            <PageHeader title="Goods Received Notes" subtitle={`${(grns.data ?? grns).length} GRNs`}>
+            <PageHeader title="Goods Received Notes" subtitle={`${grns.total ?? (grns.data ?? grns).length} GRNs`}>
                 <Link href={route('procurement.grn.create')} className="btn btn-primary flex items-center gap-2">
                     <PlusIcon className="w-4 h-4" /> New GRN
                 </Link>
@@ -43,6 +44,7 @@ export default function GRNIndex({ grns }) {
                         </tbody>
                     </table>
                 </div>
+                <Pagination data={grns} />
             </div>
         </AppLayout>
     );

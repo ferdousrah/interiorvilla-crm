@@ -20,10 +20,8 @@ class LeaveController extends Controller
         $query = LeaveRequest::with(['employee', 'leaveType', 'reviewedBy']);
 
         if (!$isManager) {
-            $employee = Employee::where('user_id', $user->id)->first();
-            if ($employee) {
-                $query->where('employee_id', $employee->id);
-            }
+            // Users with no linked employee record match nothing, not everything.
+            $query->whereHas('employee', fn($q) => $q->where('user_id', $user->id));
         }
 
         $leaves = $query->when($request->status, fn($q, $s) => $q->where('status', $s))
@@ -83,6 +81,8 @@ class LeaveController extends Controller
 
     public function show(LeaveRequest $leave): Response
     {
+        $this->authorizeOwnLeave($leave);
+
         $leave->load(['employee', 'leaveType', 'reviewedBy']);
         return Inertia::render('HR/Leaves/Show', ['leave' => $leave]);
     }
@@ -92,6 +92,8 @@ class LeaveController extends Controller
 
     public function destroy(LeaveRequest $leave): RedirectResponse
     {
+        $this->authorizeOwnLeave($leave);
+
         $leave->delete();
         return back()->with('success', 'Leave request deleted.');
     }
@@ -124,5 +126,12 @@ class LeaveController extends Controller
         ]);
 
         return back()->with('success', 'Leave rejected.');
+    }
+
+    private function authorizeOwnLeave(LeaveRequest $leave): void
+    {
+        $user = auth()->user();
+
+        abort_unless($user->hasRole('admin') || $leave->employee?->user_id === $user->id, 403);
     }
 }

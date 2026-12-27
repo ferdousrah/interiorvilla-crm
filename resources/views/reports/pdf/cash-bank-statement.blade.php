@@ -18,8 +18,8 @@
         </div>
 
         <div class="summary-box">
-            <span class="kv">Opening Balance: <strong>BDT {{ number_format($openingBalance ?? 0, 2) }}</strong></span>
-            <span class="kv">Closing Balance: <strong style="color:#4338ca;">BDT {{ number_format($closingBalance ?? 0, 2) }}</strong></span>
+            <span class="kv">Opening Balance: <strong>BDT {{ \App\Support\Taka::format($openingBalance ?? 0) }}</strong></span>
+            <span class="kv">Closing Balance: <strong style="color:#4338ca;">BDT {{ \App\Support\Taka::format($closingBalance ?? 0) }}</strong></span>
         </div>
 
         <table class="data">
@@ -39,9 +39,9 @@
                         <td>{{ \Carbon\Carbon::parse($t['date'])->format('d M Y') }}</td>
                         <td>{{ $t['description'] }}</td>
                         <td>{{ $t['reference'] }}</td>
-                        <td class="num" style="color:#059669;">{{ $t['debit']  > 0 ? number_format($t['debit'],  2) : '—' }}</td>
-                        <td class="num" style="color:#dc2626;">{{ $t['credit'] > 0 ? number_format($t['credit'], 2) : '—' }}</td>
-                        <td class="num"><strong>{{ number_format($t['running_balance'], 2) }}</strong></td>
+                        <td class="num" style="color:#059669;">{{ $t['debit']  > 0 ? \App\Support\Taka::format($t['debit']) : '—' }}</td>
+                        <td class="num" style="color:#dc2626;">{{ $t['credit'] > 0 ? \App\Support\Taka::format($t['credit']) : '—' }}</td>
+                        <td class="num"><strong>{{ \App\Support\Taka::format($t['running_balance']) }}</strong></td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="empty">No transactions in the selected period.</td></tr>

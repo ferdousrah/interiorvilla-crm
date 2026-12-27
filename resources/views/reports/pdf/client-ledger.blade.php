@@ -25,9 +25,9 @@
         </div>
 
         <div class="summary-box">
-            <span class="kv">Total Invoiced: <strong>BDT {{ number_format($totalInvoiced, 2) }}</strong></span>
-            <span class="kv">Total Paid: <strong style="color:#059669;">BDT {{ number_format($totalPaid, 2) }}</strong></span>
-            <span class="kv">Balance: <strong style="color:#dc2626;">BDT {{ number_format($balance, 2) }}</strong></span>
+            <span class="kv">Total Invoiced: <strong>BDT {{ \App\Support\Taka::format($totalInvoiced) }}</strong></span>
+            <span class="kv">Total Paid: <strong style="color:#059669;">BDT {{ \App\Support\Taka::format($totalPaid) }}</strong></span>
+            <span class="kv">Balance: <strong style="color:#dc2626;">BDT {{ \App\Support\Taka::format($balance) }}</strong></span>
         </div>
 
         <table class="data">
@@ -49,9 +49,9 @@
                         <td>{{ ucfirst($t['type']) }}</td>
                         <td>{{ $t['reference'] }}</td>
                         <td>{{ $t['description'] }}</td>
-                        <td class="num">{{ $t['type'] === 'invoice' ? number_format($t['amount'], 2) : '—' }}</td>
-                        <td class="num" style="color:#059669;">{{ $t['type'] === 'receipt' ? number_format($t['amount'], 2) : '—' }}</td>
-                        <td class="num"><strong>{{ number_format($t['running_balance'], 2) }}</strong></td>
+                        <td class="num">{{ $t['type'] === 'invoice' ? \App\Support\Taka::format($t['amount']) : '—' }}</td>
+                        <td class="num" style="color:#059669;">{{ $t['type'] === 'receipt' ? \App\Support\Taka::format($t['amount']) : '—' }}</td>
+                        <td class="num"><strong>{{ \App\Support\Taka::format($t['running_balance']) }}</strong></td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="empty">No transactions in the selected period.</td></tr>

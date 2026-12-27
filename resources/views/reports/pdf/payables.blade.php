@@ -8,7 +8,7 @@
 @section('content')
     <div class="summary-box" style="background:#fff7ed; border-color:#f59e0b;">
         <span class="kv" style="font-size:12px;">
-            Total Outstanding: <strong style="color:#b45309; font-size:13px;">BDT {{ number_format($totalPayable, 2) }}</strong>
+            Total Outstanding: <strong style="color:#b45309; font-size:13px;">BDT {{ \App\Support\Taka::format($totalPayable) }}</strong>
         </span>
         <span class="kv">
             {{ count($purchaseOrders) }} open PO{{ count($purchaseOrders) === 1 ? '' : 's' }}
@@ -33,9 +33,9 @@
                     <td>{{ $po->code }}</td>
                     <td>{{ \Carbon\Carbon::parse($po->order_date)->format('d M Y') }}</td>
                     <td>{{ $po->vendor?->name ?? '—' }}</td>
-                    <td class="num">{{ number_format($po->grand_total, 2) }}</td>
-                    <td class="num" style="color:#059669;">{{ number_format($po->amount_paid, 2) }}</td>
-                    <td class="num"><strong style="color:#b45309;">{{ number_format($po->balance_due, 2) }}</strong></td>
+                    <td class="num">{{ \App\Support\Taka::format($po->grand_total) }}</td>
+                    <td class="num" style="color:#059669;">{{ \App\Support\Taka::format($po->amount_paid) }}</td>
+                    <td class="num"><strong style="color:#b45309;">{{ \App\Support\Taka::format($po->balance_due) }}</strong></td>
                     <td>{{ ucfirst($po->status) }}</td>
                 </tr>
             @empty
@@ -44,7 +44,7 @@
             @if(count($purchaseOrders) > 0)
                 <tr class="total-row">
                     <td colspan="5">TOTAL</td>
-                    <td class="num">{{ number_format($totalPayable, 2) }}</td>
+                    <td class="num">{{ \App\Support\Taka::format($totalPayable) }}</td>
                     <td></td>
                 </tr>
             @endif

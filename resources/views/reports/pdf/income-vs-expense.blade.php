@@ -19,16 +19,16 @@
             @foreach($months as $m)
                 <tr>
                     <td>{{ $m['label'] }} {{ $year }}</td>
-                    <td class="num">{{ number_format($m['income'], 2) }}</td>
-                    <td class="num">{{ number_format($m['expense'], 2) }}</td>
-                    <td class="num">{{ number_format($m['net'], 2) }}</td>
+                    <td class="num">{{ \App\Support\Taka::format($m['income']) }}</td>
+                    <td class="num">{{ \App\Support\Taka::format($m['expense']) }}</td>
+                    <td class="num">{{ \App\Support\Taka::format($m['net']) }}</td>
                 </tr>
             @endforeach
             <tr class="total-row">
                 <td>TOTAL</td>
-                <td class="num">{{ number_format($totals['income'], 2) }}</td>
-                <td class="num">{{ number_format($totals['expense'], 2) }}</td>
-                <td class="num">{{ number_format($totals['net'], 2) }}</td>
+                <td class="num">{{ \App\Support\Taka::format($totals['income']) }}</td>
+                <td class="num">{{ \App\Support\Taka::format($totals['expense']) }}</td>
+                <td class="num">{{ \App\Support\Taka::format($totals['net']) }}</td>
             </tr>
         </tbody>
     </table>

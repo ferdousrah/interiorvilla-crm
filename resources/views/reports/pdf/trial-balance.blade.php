@@ -27,16 +27,16 @@
                     <td>{{ $b['code'] }}</td>
                     <td>{{ $b['name'] }}</td>
                     <td>{{ $b['group'] ?? '—' }}</td>
-                    <td class="num">{{ $b['debit']  > 0 ? number_format($b['debit'],  2) : '—' }}</td>
-                    <td class="num">{{ $b['credit'] > 0 ? number_format($b['credit'], 2) : '—' }}</td>
+                    <td class="num">{{ $b['debit']  > 0 ? \App\Support\Taka::format($b['debit']) : '—' }}</td>
+                    <td class="num">{{ $b['credit'] > 0 ? \App\Support\Taka::format($b['credit']) : '—' }}</td>
                 </tr>
             @empty
                 <tr><td colspan="5" class="empty">No account balances to show.</td></tr>
             @endforelse
             <tr class="total-row">
                 <td colspan="3">TOTAL</td>
-                <td class="num">{{ number_format($totalDebit, 2) }}</td>
-                <td class="num">{{ number_format($totalCredit, 2) }}</td>
+                <td class="num">{{ \App\Support\Taka::format($totalDebit) }}</td>
+                <td class="num">{{ \App\Support\Taka::format($totalCredit) }}</td>
             </tr>
         </tbody>
     </table>

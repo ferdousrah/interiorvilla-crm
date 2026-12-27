@@ -27,7 +27,7 @@
             <strong>{{ $project->name }}</strong>
             @if($project->code) · <span class="pill">{{ $project->code }}</span>@endif
             @if((float) ($project->contract_value ?? 0) > 0)
-                · Contract Value: <strong>BDT {{ number_format($project->contract_value, 2) }}</strong>
+                · Contract Value: <strong>BDT {{ \App\Support\Taka::format($project->contract_value) }}</strong>
             @endif
         </div>
 
@@ -52,18 +52,18 @@
                         <td class="nw">{{ $r['code'] }}</td>
                         <td class="nw">{{ $date($r['due_date']) }}</td>
                         <td>{{ ucfirst(str_replace('_', ' ', $r['status'])) }}</td>
-                        <td class="num" style="color:#059669;">{{ number_format($r['amount'], 2) }}</td>
-                        <td class="num">{{ number_format($r['paid'], 2) }}</td>
-                        <td class="num">{{ $due($r) > 0 ? number_format($due($r), 2) : '-' }}</td>
+                        <td class="num" style="color:#059669;">{{ \App\Support\Taka::format($r['amount']) }}</td>
+                        <td class="num">{{ \App\Support\Taka::format($r['paid']) }}</td>
+                        <td class="num">{{ $due($r) > 0 ? \App\Support\Taka::format($due($r)) : '-' }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="empty">No revenue recorded.</td></tr>
                 @endforelse
                 <tr class="total-row">
                     <td colspan="4">TOTAL REVENUE</td>
-                    <td class="num" style="color:#059669;">{{ number_format($totalRev, 2) }}</td>
-                    <td class="num">{{ number_format(collect($revenue)->sum('paid'), 2) }}</td>
-                    <td class="num">{{ number_format(collect($revenue)->sum($due), 2) }}</td>
+                    <td class="num" style="color:#059669;">{{ \App\Support\Taka::format($totalRev) }}</td>
+                    <td class="num">{{ \App\Support\Taka::format(collect($revenue)->sum('paid')) }}</td>
+                    <td class="num">{{ \App\Support\Taka::format(collect($revenue)->sum($due)) }}</td>
                 </tr>
             </tbody>
         </table>
@@ -96,18 +96,18 @@
                                 <br><span style="color:#6b7280;">{{ $e['note'] }}</span>
                             @endif
                         </td>
-                        <td class="num" style="color:#dc2626;">{{ number_format($e['amount'], 2) }}</td>
-                        <td class="num">{{ number_format($e['paid'], 2) }}</td>
-                        <td class="num">{{ $due($e) > 0 ? number_format($due($e), 2) : '-' }}</td>
+                        <td class="num" style="color:#dc2626;">{{ \App\Support\Taka::format($e['amount']) }}</td>
+                        <td class="num">{{ \App\Support\Taka::format($e['paid']) }}</td>
+                        <td class="num">{{ $due($e) > 0 ? \App\Support\Taka::format($due($e)) : '-' }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="8" class="empty">No expenses recorded.</td></tr>
                 @endforelse
                 <tr class="total-row">
                     <td colspan="5">TOTAL EXPENSES</td>
-                    <td class="num" style="color:#dc2626;">{{ number_format($totalExp, 2) }}</td>
-                    <td class="num">{{ number_format(collect($expenses)->sum('paid'), 2) }}</td>
-                    <td class="num">{{ number_format(collect($expenses)->sum($due), 2) }}</td>
+                    <td class="num" style="color:#dc2626;">{{ \App\Support\Taka::format($totalExp) }}</td>
+                    <td class="num">{{ \App\Support\Taka::format(collect($expenses)->sum('paid')) }}</td>
+                    <td class="num">{{ \App\Support\Taka::format(collect($expenses)->sum($due)) }}</td>
                 </tr>
             </tbody>
         </table>
@@ -117,7 +117,7 @@
             <span class="kv" style="font-size:13px;">
                 NET {{ $profit >= 0 ? 'PROFIT' : 'LOSS' }}:
                 <strong style="color: {{ $profit >= 0 ? '#065f46' : '#991b1b' }}; font-size:14px;">
-                    BDT {{ number_format(abs($profit), 2) }}
+                    BDT {{ \App\Support\Taka::format(abs($profit)) }}
                 </strong>
             </span>
         </div>

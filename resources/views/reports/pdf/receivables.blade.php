@@ -8,7 +8,7 @@
 @section('content')
     <div class="summary-box">
         <span class="kv" style="font-size:12px;">
-            Total Outstanding: <strong style="color:#dc2626; font-size:13px;">BDT {{ number_format($totalReceivable, 2) }}</strong>
+            Total Outstanding: <strong style="color:#dc2626; font-size:13px;">BDT {{ \App\Support\Taka::format($totalReceivable) }}</strong>
         </span>
         <span class="kv">
             {{ count($invoices) }} open invoice{{ count($invoices) === 1 ? '' : 's' }}
@@ -35,9 +35,9 @@
                     <td>{{ \Carbon\Carbon::parse($inv->invoice_date)->format('d M Y') }}</td>
                     <td>{{ \Carbon\Carbon::parse($inv->due_date)->format('d M Y') }}</td>
                     <td>{{ $inv->client->name ?? $inv->lead->name ?? '—' }}</td>
-                    <td class="num">{{ number_format($inv->grand_total, 2) }}</td>
-                    <td class="num" style="color:#059669;">{{ number_format($inv->paid_amount, 2) }}</td>
-                    <td class="num"><strong style="color:#dc2626;">{{ number_format($inv->balance_due, 2) }}</strong></td>
+                    <td class="num">{{ \App\Support\Taka::format($inv->grand_total) }}</td>
+                    <td class="num" style="color:#059669;">{{ \App\Support\Taka::format($inv->paid_amount) }}</td>
+                    <td class="num"><strong style="color:#dc2626;">{{ \App\Support\Taka::format($inv->balance_due) }}</strong></td>
                     <td class="ctr">{{ $inv->aging_bucket }}</td>
                 </tr>
             @empty
@@ -46,7 +46,7 @@
             @if(count($invoices) > 0)
                 <tr class="total-row">
                     <td colspan="6">TOTAL</td>
-                    <td class="num">{{ number_format($totalReceivable, 2) }}</td>
+                    <td class="num">{{ \App\Support\Taka::format($totalReceivable) }}</td>
                     <td></td>
                 </tr>
             @endif

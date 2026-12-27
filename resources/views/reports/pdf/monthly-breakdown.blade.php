@@ -8,8 +8,8 @@
 
 @section('content')
     <div class="summary-box">
-        <span class="kv">Total {{ $isIncome ? 'income' : 'expense' }}: <strong>{{ number_format($total, 2) }}</strong></span>
-        <span class="kv">{{ $prevLabel }}: <strong>{{ number_format($prevTotal, 2) }}</strong></span>
+        <span class="kv">Total {{ $isIncome ? 'income' : 'expense' }}: <strong>{{ \App\Support\Taka::format($total) }}</strong></span>
+        <span class="kv">{{ $prevLabel }}: <strong>{{ \App\Support\Taka::format($prevTotal) }}</strong></span>
         <span class="kv">Entries: <strong>{{ count($rows) }}</strong></span>
     </div>
 
@@ -27,7 +27,7 @@
                 <tr>
                     <td>{{ $g['name'] }}</td>
                     <td class="num">{{ $g['count'] }}</td>
-                    <td class="num">{{ number_format($g['amount'], 2) }}</td>
+                    <td class="num">{{ \App\Support\Taka::format($g['amount']) }}</td>
                     <td class="num">{{ $total > 0 ? number_format($g['amount'] / $total * 100, 1) : '0.0' }}%</td>
                 </tr>
             @empty
@@ -35,7 +35,7 @@
             @endforelse
             <tr class="total-row">
                 <td colspan="2">TOTAL</td>
-                <td class="num">{{ number_format($total, 2) }}</td>
+                <td class="num">{{ \App\Support\Taka::format($total) }}</td>
                 <td class="num"></td>
             </tr>
         </tbody>
@@ -61,7 +61,7 @@
                         <td>{{ $r['party'] }}</td>
                         <td>{{ $r['description'] }}</td>
                         <td>{{ $r['group'] }}</td>
-                        <td class="num">{{ number_format($r['amount'], 2) }}</td>
+                        <td class="num">{{ \App\Support\Taka::format($r['amount']) }}</td>
                     </tr>
                 @endforeach
             </tbody>

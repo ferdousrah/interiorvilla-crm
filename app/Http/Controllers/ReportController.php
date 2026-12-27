@@ -80,12 +80,14 @@ class ReportController extends Controller
 
         if ($client) {
             $invoices = $client->invoices()
+                ->where('status', '!=', 'cancelled')
                 ->when($from, fn ($q) => $q->whereDate('invoice_date', '>=', $from))
                 ->when($to,   fn ($q) => $q->whereDate('invoice_date', '<=', $to))
                 ->get()
                 ->map(fn ($i) => [
                     'date'        => (string) $i->invoice_date?->toDateString(),
                     'type'        => 'invoice',
+                    'id'          => $i->id,
                     'reference'   => $i->code,
                     'description' => 'Invoice raised',
                     'amount'      => (float) $i->grand_total,
@@ -103,7 +105,8 @@ class ReportController extends Controller
                     'amount'      => (float) $r->amount,
                 ]);
 
-            $transactions = $invoices->merge($receipts)->sortBy('date')->values();
+            // toBase(): a client with receipts but no invoices leaves an Eloquent collection, which can't merge plain rows.
+            $transactions = $invoices->toBase()->merge($receipts)->sortBy('date')->values();
 
             // Running balance (invoice increases, receipt decreases)
             $balance = 0;
@@ -118,7 +121,7 @@ class ReportController extends Controller
             'client'       => $client,
             'transactions' => $transactions,
             'clients'      => Client::where('is_active', true)->orderBy('name')->get(['id', 'name', 'code', 'phone']),
-            'filters'      => compact('clientId', 'from', 'to') + ['client_id' => $clientId],
+            'filters'      => ['client_id' => $clientId, 'from' => $from, 'to' => $to],
         ], $client ? "Client-Ledger-{$client->code}" : 'Client-Ledger');
     }
 
@@ -143,6 +146,7 @@ class ReportController extends Controller
                 ->map(fn ($p) => [
                     'date'        => (string) $p->order_date?->toDateString(),
                     'type'        => 'purchase_order',
+                    'id'          => $p->id,
                     'reference'   => $p->code,
                     'description' => 'Purchase order placed',
                     'amount'      => (float) $p->grand_total,

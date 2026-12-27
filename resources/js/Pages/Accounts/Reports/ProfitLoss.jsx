@@ -1,9 +1,11 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import dayjs from 'dayjs';
+import { ArrowTrendingDownIcon, ArrowTrendingUpIcon } from '@heroicons/react/24/outline';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import ReportActions from '@/Components/ReportActions';
+import { ReportSummary, ReportTable, ShareMeter, percent } from '@/Components/Report';
 import { formatBDT } from '@/utils/formatters';
 
 const fmt = d => d.format('YYYY-MM-DD');
@@ -14,37 +16,15 @@ const PRESETS = [
     { key: 'overall', label: 'Overall', range: () => ['', ''] },
 ];
 
-function Section({ title, groups, total, totalLabel, emptyText }) {
+function GroupTable({ title, groups, total, color, emptyText }) {
     return (
-        <div className="card overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                    <tr>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{title}</th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase w-24">Entries</th>
-                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase w-48">Amount</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                    {groups.length === 0 && (
-                        <tr><td colSpan={3} className="px-4 py-6 text-center text-gray-400 text-sm">{emptyText}</td></tr>
-                    )}
-                    {groups.map(g => (
-                        <tr key={g.name}>
-                            <td className="px-4 py-2.5 text-sm">{g.name}</td>
-                            <td className="px-4 py-2.5 text-sm text-right tabular-nums text-gray-600">{g.count}</td>
-                            <td className="px-4 py-2.5 text-sm text-right tabular-nums">{formatBDT(g.amount)}</td>
-                        </tr>
-                    ))}
-                </tbody>
-                <tfoot className="bg-gray-50 font-semibold">
-                    <tr>
-                        <td colSpan={2} className="px-4 py-3 text-sm">{totalLabel}</td>
-                        <td className="px-4 py-3 text-sm text-right tabular-nums">{formatBDT(total)}</td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
+        <ReportTable title={title} rows={groups} rowKey={g => g.name} emptyText={emptyText}
+            count={`${groups.length} ${groups.length === 1 ? 'group' : 'groups'}`}
+            columns={[
+                { label: 'Name', cell: g => <><p className="font-medium">{g.name}</p><p className="text-xs text-gray-500">{g.count} {g.count === 1 ? 'entry' : 'entries'}</p></> },
+                { label: 'Share', cell: g => <ShareMeter amount={g.amount} total={total} color={color} />, className: 'w-1/3' },
+                { label: 'Amount', align: 'right', cell: g => formatBDT(g.amount), total: formatBDT(total) },
+            ]} />
     );
 }
 
@@ -62,15 +42,14 @@ export default function ProfitLoss({ filters = {}, periodLabel, incomeGroups = [
 
     const activePreset = PRESETS.find(p => { const [f, t] = p.range(); return f === (filters.from ?? '') && t === (filters.to ?? ''); })?.key;
     const isProfit = netProfit >= 0;
-    const margin = totalIncome > 0 ? (netProfit / totalIncome) * 100 : null;
 
     return (
         <AppLayout>
             <Head title="Profit & Loss" />
-            <PageHeader title="Profit & Loss" subtitle={`${periodLabel} · cash basis`} back={route('accounts.reports.index')}>
+            <PageHeader title="Profit & Loss" subtitle="Money received against money paid out" back={route('accounts.reports.index')}>
                 <ReportActions filters={filters} />
             </PageHeader>
-            <div className="p-4 sm:p-6 space-y-4 max-w-4xl">
+            <div className="p-4 sm:p-6 space-y-4 max-w-6xl">
                 <div className="flex flex-wrap items-end gap-3 print:hidden">
                     <div className="flex flex-wrap gap-2">
                         {PRESETS.map(p => (
@@ -93,28 +72,22 @@ export default function ProfitLoss({ filters = {}, periodLabel, incomeGroups = [
                     </form>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="card p-4">
-                        <p className="text-xs text-gray-500 uppercase font-semibold">Total income</p>
-                        <p className="text-2xl font-bold mt-1 tabular-nums text-gray-900">{formatBDT(totalIncome)}</p>
-                    </div>
-                    <div className="card p-4">
-                        <p className="text-xs text-gray-500 uppercase font-semibold">Total expense</p>
-                        <p className="text-2xl font-bold mt-1 tabular-nums text-gray-900">{formatBDT(totalExpense)}</p>
-                    </div>
-                    <div className="card p-4">
-                        <p className="text-xs text-gray-500 uppercase font-semibold">{isProfit ? 'Net profit' : 'Net loss'}</p>
-                        <p className={`text-2xl font-bold mt-1 tabular-nums ${isProfit ? 'text-emerald-700' : 'text-red-600'}`}>{formatBDT(Math.abs(netProfit))}</p>
-                        {margin !== null && <p className="text-xs text-gray-500 mt-1">{margin.toFixed(1)}% of income</p>}
-                    </div>
-                </div>
+                <ReportSummary title={periodLabel} subtitle="Cash basis"
+                    headline={{
+                        label: isProfit ? 'Net profit' : 'Net loss',
+                        amount: Math.abs(netProfit),
+                        tone: isProfit ? 'profit' : 'loss',
+                        icon: isProfit ? ArrowTrendingUpIcon : ArrowTrendingDownIcon,
+                    }}
+                    stats={[
+                        { label: 'Total income', amount: totalIncome },
+                        { label: 'Total expense', amount: totalExpense, note: totalIncome > 0 && `${percent(totalExpense, totalIncome)} of income` },
+                        { label: isProfit ? 'Profit margin' : 'Loss against income', text: totalIncome > 0 ? percent(Math.abs(netProfit), totalIncome) : '—' },
+                    ]} />
 
-                <Section title="Income" groups={incomeGroups} total={totalIncome} totalLabel="Total income" emptyText="No income in this period." />
-                <Section title="Expense" groups={expenseGroups} total={totalExpense} totalLabel="Total expense" emptyText="No expense in this period." />
-
-                <div className="card p-4 flex items-center justify-between">
-                    <span className="text-sm font-semibold text-gray-900">{isProfit ? 'Net profit' : 'Net loss'} <span className="font-normal text-gray-500">(income − expense)</span></span>
-                    <span className={`text-xl font-bold tabular-nums ${isProfit ? 'text-emerald-700' : 'text-red-600'}`}>{formatBDT(Math.abs(netProfit))}</span>
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                    <GroupTable title="Income" groups={incomeGroups} total={totalIncome} color="#059669" emptyText="No income in this period." />
+                    <GroupTable title="Expense" groups={expenseGroups} total={totalExpense} color="#e2571b" emptyText="No expense in this period." />
                 </div>
             </div>
         </AppLayout>

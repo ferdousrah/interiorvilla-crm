@@ -1,70 +1,46 @@
-import { Head, router } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import ReportActions from '@/Components/ReportActions';
-import { formatBDT } from '@/utils/formatters';
-import { useState } from 'react';
+import { ReportSummary, ReportTable, sumBy } from '@/Components/Report';
+import { formatBDT, formatDate } from '@/utils/formatters';
 
 export default function TrialBalance({ balances = [], asOf }) {
-    const [date, setDate] = useState(asOf ?? new Date().toISOString().substring(0, 10));
-
-    function applyFilter(e) {
-        e.preventDefault();
-        router.get(route('accounts.reports.trial-balance'), { as_of: date }, { preserveState: true, replace: true });
-    }
-
-    const totalDebit  = balances.reduce((s, b) => s + parseFloat(b.debit  ?? 0), 0);
-    const totalCredit = balances.reduce((s, b) => s + parseFloat(b.credit ?? 0), 0);
+    const debit = sumBy(balances, 'debit');
+    const credit = sumBy(balances, 'credit');
+    const difference = Math.round((debit - credit) * 100) / 100;
 
     return (
         <AppLayout>
             <Head title="Trial Balance" />
-            <PageHeader title="Trial Balance" back={route('accounts.reports.index')}>
-                <ReportActions filters={{ as_of: date }} />
+            <PageHeader title="Trial Balance" subtitle="All account balances on a date" back={route('accounts.reports.index')}>
+                <ReportActions filters={{ as_of: asOf }} />
             </PageHeader>
-            <div className="p-4 sm:p-6">
-                <form onSubmit={applyFilter} className="flex gap-3 mb-4 items-end print:hidden">
-                    <div className="flex flex-col gap-1">
-                        <label className="text-xs text-gray-500">As Of Date</label>
-                        <input type="date" className="form-input text-sm" value={date} onChange={e => setDate(e.target.value)} />
-                    </div>
-                    <button type="submit" className="btn btn-primary text-sm">Generate</button>
-                </form>
-
-                <div className="card overflow-hidden">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
-                            <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account Code</th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account Name</th>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Group</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Debit</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Credit</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100">
-                            {balances.length === 0 && (
-                                <tr><td colSpan={5} className="px-4 py-10 text-center text-gray-400 text-sm">No balances to show.</td></tr>
-                            )}
-                            {balances.map(b => (
-                                <tr key={b.id}>
-                                    <td className="px-4 py-3 text-sm font-mono text-primary-600">{b.code}</td>
-                                    <td className="px-4 py-3 text-sm">{b.name}</td>
-                                    <td className="px-4 py-3 text-sm text-gray-500">{b.group ?? '—'}</td>
-                                    <td className="px-4 py-3 text-sm text-right">{b.debit  > 0 ? formatBDT(b.debit)  : '—'}</td>
-                                    <td className="px-4 py-3 text-sm text-right">{b.credit > 0 ? formatBDT(b.credit) : '—'}</td>
-                                </tr>
-                            ))}
-                        </tbody>
-                        <tfoot className="bg-gray-50 font-semibold">
-                            <tr>
-                                <td colSpan={3} className="px-4 py-3 text-sm">Total</td>
-                                <td className="px-4 py-3 text-sm text-right">{formatBDT(totalDebit)}</td>
-                                <td className="px-4 py-3 text-sm text-right">{formatBDT(totalCredit)}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
+            <div className="p-4 sm:p-6 space-y-4 max-w-6xl">
+                <div className="print:hidden">
+                    <FilterBar routeName="accounts.reports.trial-balance" filters={{ as_of: asOf }} fields={[{ type: 'date', name: 'as_of', label: 'As of' }]} />
                 </div>
+
+                <ReportSummary title={`As of ${formatDate(asOf)}`} stats={[
+                    { label: 'Total debit', amount: debit },
+                    { label: 'Total credit', amount: credit },
+                    {
+                        label: 'Difference',
+                        amount: Math.abs(difference),
+                        tone: difference === 0 ? 'neutral' : 'loss',
+                        note: difference === 0 ? 'Debit and credit match' : `${difference > 0 ? 'Debit' : 'Credit'} is higher`,
+                    },
+                ]} />
+
+                <ReportTable title="Account balances" rows={balances} rowKey={b => b.id} emptyText="No account has a balance on this date."
+                    count={`${balances.length} ${balances.length === 1 ? 'account' : 'accounts'}`}
+                    columns={[
+                        { label: 'Account', cell: b => <><p className="font-medium">{b.name}</p><p className="text-xs text-gray-500">{b.code}</p></> },
+                        { label: 'Group', cell: b => b.group ?? '—', className: '!text-gray-600' },
+                        { label: 'Debit', align: 'right', cell: b => (b.debit > 0 ? formatBDT(b.debit) : '—'), total: formatBDT(debit) },
+                        { label: 'Credit', align: 'right', cell: b => (b.credit > 0 ? formatBDT(b.credit) : '—'), total: formatBDT(credit) },
+                    ]} />
             </div>
         </AppLayout>
     );

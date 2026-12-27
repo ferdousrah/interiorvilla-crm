@@ -1,9 +1,11 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { ArrowTrendingDownIcon, ArrowTrendingUpIcon } from '@heroicons/react/24/outline';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import ReportActions from '@/Components/ReportActions';
 import SearchSelect from '@/Components/SearchSelect';
+import { ReportSummary, ReportTable, percent } from '@/Components/Report';
 import { formatBDT } from '@/utils/formatters';
 
 // Validated as a colourblind-safe pair on a white surface.
@@ -39,41 +41,39 @@ function ChartTooltip({ active, payload, label, year }) {
 }
 
 export default function IncomeVsExpense({ year, years = [], months = [], totals = {} }) {
+    const isProfit = totals.net >= 0;
     const hasData = months.some(m => m.income > 0 || m.expense > 0);
 
     return (
         <AppLayout>
             <Head title={`Income vs Expense — ${year}`} />
-            <PageHeader title="Income vs Expense" subtitle={`${year} · cash basis`} back={route('accounts.reports.index')}>
+            <PageHeader title="Income vs Expense" subtitle="Month-by-month comparison for a year" back={route('accounts.reports.index')}>
                 <ReportActions filters={{ year }} />
             </PageHeader>
-            <div className="p-4 sm:p-6 space-y-4">
-                <div className="flex items-end gap-3 print:hidden">
-                    <div className="flex flex-col gap-1">
-                        <label className="text-xs text-gray-500">Year</label>
-                        <SearchSelect className="form-input text-sm" value={year}
-                            onChange={e => router.get(route('accounts.reports.income-vs-expense'), { year: e.target.value }, { preserveState: true, replace: true })}>
-                            {years.map(y => <option key={y} value={y}>{y}</option>)}
-                        </SearchSelect>
-                    </div>
+            <div className="p-4 sm:p-6 space-y-4 max-w-6xl">
+                <div className="w-40 print:hidden">
+                    <label className="form-label">Year</label>
+                    <SearchSelect className="form-input" value={year}
+                        onChange={e => router.get(route('accounts.reports.income-vs-expense'), { year: e.target.value }, { preserveState: true, replace: true })}>
+                        {years.map(y => <option key={y} value={y}>{y}</option>)}
+                    </SearchSelect>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="card p-4">
-                        <p className="text-xs text-gray-500 uppercase font-semibold">Income {year}</p>
-                        <p className="text-2xl font-bold mt-1 tabular-nums text-gray-900">{formatBDT(totals.income)}</p>
-                    </div>
-                    <div className="card p-4">
-                        <p className="text-xs text-gray-500 uppercase font-semibold">Expense {year}</p>
-                        <p className="text-2xl font-bold mt-1 tabular-nums text-gray-900">{formatBDT(totals.expense)}</p>
-                    </div>
-                    <div className="card p-4">
-                        <p className="text-xs text-gray-500 uppercase font-semibold">{totals.net >= 0 ? 'Net profit' : 'Net loss'} {year}</p>
-                        <p className={`text-2xl font-bold mt-1 tabular-nums ${totals.net >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{formatBDT(Math.abs(totals.net))}</p>
-                    </div>
-                </div>
+                <ReportSummary title={String(year)} subtitle="Cash basis"
+                    headline={{
+                        label: isProfit ? 'Net profit' : 'Net loss',
+                        amount: Math.abs(totals.net),
+                        tone: isProfit ? 'profit' : 'loss',
+                        icon: isProfit ? ArrowTrendingUpIcon : ArrowTrendingDownIcon,
+                    }}
+                    stats={[
+                        { label: 'Income', amount: totals.income },
+                        { label: 'Expense', amount: totals.expense },
+                        { label: 'Expense against income', text: totals.income > 0 ? percent(totals.expense, totals.income) : '—' },
+                    ]} />
 
-                <div className="card p-4 print:hidden">
+                <section className="card p-5 print:hidden">
+                    <h2 className="text-sm font-semibold text-gray-900 mb-4">Income and expense by month</h2>
                     {hasData ? (
                         <div className="h-72">
                             <ResponsiveContainer width="100%" height="100%">
@@ -82,7 +82,7 @@ export default function IncomeVsExpense({ year, years = [], months = [], totals 
                                     <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: '#e5e7eb' }} tick={{ fontSize: 12, fill: '#6b7280' }} />
                                     <YAxis tickFormatter={compact} tickLine={false} axisLine={false} width={48} tick={{ fontSize: 12, fill: '#6b7280' }} />
                                     <Tooltip content={<ChartTooltip year={year} />} cursor={{ fill: '#f9fafb' }} />
-                                    <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, color: '#374151' }}
+                                    <Legend itemSorter={null} iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12, color: '#374151' }}
                                         formatter={value => <span style={{ color: '#374151' }}>{value}</span>} />
                                     <Bar dataKey="income" name="Income" fill={INCOME} radius={[4, 4, 0, 0]} maxBarSize={22} />
                                     <Bar dataKey="expense" name="Expense" fill={EXPENSE} radius={[4, 4, 0, 0]} maxBarSize={22} />
@@ -92,47 +92,28 @@ export default function IncomeVsExpense({ year, years = [], months = [], totals 
                     ) : (
                         <p className="py-16 text-center text-sm text-gray-400">No income or expense recorded in {year}.</p>
                     )}
-                </div>
+                </section>
 
-                <div className="card overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200">
-                        <thead className="bg-gray-50">
-                            <tr>
-                                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Month</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Income</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Expense</th>
-                                <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Net</th>
-                                <th className="px-4 py-3 print:hidden"></th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100">
-                            {months.map(m => (
-                                <tr key={m.key} className="hover:bg-gray-50">
-                                    <td className="px-4 py-2.5 text-sm font-medium">{m.label} {year}</td>
-                                    <td className="px-4 py-2.5 text-sm text-right tabular-nums">{m.income ? formatBDT(m.income) : '—'}</td>
-                                    <td className="px-4 py-2.5 text-sm text-right tabular-nums">{m.expense ? formatBDT(m.expense) : '—'}</td>
-                                    <td className={`px-4 py-2.5 text-sm text-right tabular-nums font-semibold ${m.net < 0 ? 'text-red-600' : 'text-gray-900'}`}>
-                                        {m.income || m.expense ? formatBDT(m.net) : '—'}
-                                    </td>
-                                    <td className="px-4 py-2.5 text-right text-xs whitespace-nowrap print:hidden">
-                                        <Link href={route('accounts.reports.monthly-income', { month: m.key })} className="text-primary-600 hover:underline">Income</Link>
-                                        <span className="text-gray-300 mx-1.5">·</span>
-                                        <Link href={route('accounts.reports.monthly-expense', { month: m.key })} className="text-primary-600 hover:underline">Expense</Link>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                        <tfoot className="bg-gray-50 font-semibold">
-                            <tr>
-                                <td className="px-4 py-3 text-sm">Total</td>
-                                <td className="px-4 py-3 text-sm text-right tabular-nums">{formatBDT(totals.income)}</td>
-                                <td className="px-4 py-3 text-sm text-right tabular-nums">{formatBDT(totals.expense)}</td>
-                                <td className={`px-4 py-3 text-sm text-right tabular-nums ${totals.net < 0 ? 'text-red-600' : ''}`}>{formatBDT(totals.net)}</td>
-                                <td className="print:hidden"></td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
+                <ReportTable title="Monthly figures" rows={months} rowKey={m => m.key} count="12 months"
+                    columns={[
+                        { label: 'Month', cell: m => `${m.label} ${year}`, className: 'font-medium whitespace-nowrap' },
+                        { label: 'Income', align: 'right', cell: m => (m.income ? formatBDT(m.income) : '—'), total: formatBDT(totals.income) },
+                        { label: 'Expense', align: 'right', cell: m => (m.expense ? formatBDT(m.expense) : '—'), total: formatBDT(totals.expense) },
+                        {
+                            label: 'Net', align: 'right', className: 'font-medium',
+                            cell: m => (m.income || m.expense ? <span className={m.net < 0 ? 'text-red-600' : ''}>{formatBDT(m.net)}</span> : '—'),
+                            total: <span className={totals.net < 0 ? 'text-red-600' : ''}>{formatBDT(totals.net)}</span>,
+                        },
+                        {
+                            label: 'Details', align: 'right', print: false, total: '',
+                            cell: m => (
+                                <span className="inline-flex gap-3">
+                                    <Link href={route('accounts.reports.monthly-income', { month: m.key })} className="text-primary-700 hover:underline">Income</Link>
+                                    <Link href={route('accounts.reports.monthly-expense', { month: m.key })} className="text-primary-700 hover:underline">Expense</Link>
+                                </span>
+                            ),
+                        },
+                    ]} />
             </div>
         </AppLayout>
     );

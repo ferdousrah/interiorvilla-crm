@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import ReportActions from '@/Components/ReportActions';
 import SearchSelect from '@/Components/SearchSelect';
+import { ReportEmpty, ReportSummary, ShareBar, percent, sumBy } from '@/Components/Report';
 import Badge from '@/Components/Badge';
 import { formatBDT, formatDate } from '@/utils/formatters';
 
@@ -14,57 +15,6 @@ const COST_TYPES = [
     { key: 'work', label: 'Vendor work', color: '#7c3aed' },
 ];
 const PROFIT_COLOR = '#059669';
-
-const sum = rows => rows.reduce((total, row) => total + parseFloat(row.amount), 0);
-const percent = (part, whole) => `${((part / whole) * 100).toFixed(1)}%`;
-
-function Stat({ label, value, note }) {
-    return (
-        <div className="px-5 py-4">
-            <p className="text-sm text-gray-500">{label}</p>
-            <p className="text-lg font-semibold mt-0.5 tabular-nums text-gray-900">{formatBDT(value)}</p>
-            {note && <p className="text-xs text-gray-500 mt-0.5">{note}</p>}
-        </div>
-    );
-}
-
-/** Splits the revenue into each kind of cost and what is left as profit. */
-function Breakdown({ costs, revenue, profit }) {
-    const parts = [
-        ...costs.filter(c => c.amount > 0),
-        ...(profit > 0 ? [{ key: 'profit', label: 'Profit', color: PROFIT_COLOR, amount: profit }] : []),
-    ];
-    const whole = sum(parts);
-    if (whole <= 0) return null;
-
-    return (
-        <section className="card p-5">
-            <h2 className="text-sm font-semibold text-gray-900">{profit >= 0 ? 'Where the revenue went' : 'Where the money was spent'}</h2>
-            <div className="flex gap-0.5 h-4 mt-4 rounded overflow-hidden" aria-hidden="true"
-                style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}>
-                {parts.map(p => (
-                    <div key={p.key} title={`${p.label}: ${formatBDT(p.amount)} (${percent(p.amount, whole)})`}
-                        className="h-full hover:opacity-80 transition-opacity"
-                        style={{ flex: `${p.amount} 0 0`, minWidth: 4, backgroundColor: p.color }} />
-                ))}
-            </div>
-            <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-                {parts.map(p => (
-                    <li key={p.key} className="flex items-start gap-2">
-                        <span className="w-2.5 h-2.5 rounded-sm mt-1.5 flex-shrink-0" style={{ backgroundColor: p.color, printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }} />
-                        <div>
-                            <p className="text-sm text-gray-600">{p.label} <span className="text-gray-500">{percent(p.amount, whole)}</span></p>
-                            <p className="text-sm font-medium tabular-nums text-gray-900">{formatBDT(p.amount)}</p>
-                        </div>
-                    </li>
-                ))}
-            </ul>
-            {profit < 0 && revenue > 0 && (
-                <p className="text-sm text-red-600 mt-4">Costs are {formatBDT(-profit)} more than the revenue.</p>
-            )}
-        </section>
-    );
-}
 
 function Entries({ title, rows, total, totalLabel, emptyText, href, tag }) {
     return (
@@ -105,41 +55,39 @@ function Entries({ title, rows, total, totalLabel, emptyText, href, tag }) {
 }
 
 function Report({ project, revenue, expenses, profit }) {
-    const totalRevenue = sum(revenue);
-    const totalExpense = sum(expenses);
+    const totalRevenue = sumBy(revenue);
+    const totalExpense = sumBy(expenses);
     const contract = parseFloat(project.contract_value ?? 0) || 0;
     const isProfit = profit >= 0;
-    const TrendIcon = isProfit ? ArrowTrendingUpIcon : ArrowTrendingDownIcon;
-    const costs = COST_TYPES.map(t => ({ ...t, amount: sum(expenses.filter(e => e.type === t.key)) }));
+    const costs = COST_TYPES.map(t => ({ ...t, amount: sumBy(expenses.filter(e => e.type === t.key)) }));
 
     return (
         <div className="space-y-4">
-            <section className="card overflow-hidden">
-                <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                    <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="text-lg font-semibold text-gray-900 break-words">{project.name}</h2>
-                            <Badge status={project.status} />
-                        </div>
-                        <p className="text-sm text-gray-500 mt-1">{[project.code, project.client?.name].filter(Boolean).join(' · ')}</p>
-                        <Link href={route('projects.show', project.id)} className="inline-block text-sm text-primary-700 hover:underline mt-2 print:hidden">View project</Link>
-                    </div>
-                    <div className="sm:text-right flex-shrink-0">
-                        <p className={`flex items-center sm:justify-end gap-1.5 text-sm font-medium ${isProfit ? 'text-emerald-700' : 'text-red-600'}`}>
-                            <TrendIcon className="w-4 h-4" /> {isProfit ? 'Net profit' : 'Net loss'}
-                        </p>
-                        <p className={`text-3xl font-bold mt-1 tabular-nums ${isProfit ? 'text-emerald-700' : 'text-red-600'}`}>{formatBDT(Math.abs(profit))}</p>
-                        {totalRevenue > 0 && <p className="text-sm text-gray-500 mt-1">{percent(Math.abs(profit), totalRevenue)} of revenue</p>}
-                    </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 border-t border-gray-100 divide-y sm:divide-y-0 sm:divide-x divide-gray-100">
-                    <Stat label="Contract value" value={contract} />
-                    <Stat label="Revenue" value={totalRevenue} note={contract > 0 ? `${percent(totalRevenue, contract)} of contract invoiced` : null} />
-                    <Stat label="Expenses" value={totalExpense} note={totalRevenue > 0 ? `${percent(totalExpense, totalRevenue)} of revenue` : null} />
-                </div>
-            </section>
+            <ReportSummary title={project.name} badge={<Badge status={project.status} />}
+                subtitle={[project.code, project.client?.name].filter(Boolean).join(' · ')}
+                headline={{
+                    label: isProfit ? 'Net profit' : 'Net loss',
+                    amount: Math.abs(profit),
+                    tone: isProfit ? 'profit' : 'loss',
+                    icon: isProfit ? ArrowTrendingUpIcon : ArrowTrendingDownIcon,
+                    note: totalRevenue > 0 && `${percent(Math.abs(profit), totalRevenue)} of revenue`,
+                }}
+                stats={[
+                    { label: 'Contract value', amount: contract },
+                    { label: 'Revenue', amount: totalRevenue, note: contract > 0 && `${percent(totalRevenue, contract)} of contract invoiced` },
+                    { label: 'Expenses', amount: totalExpense, note: totalRevenue > 0 && `${percent(totalExpense, totalRevenue)} of revenue` },
+                ]}>
+                <Link href={route('projects.show', project.id)} className="inline-block text-sm text-primary-700 hover:underline mt-2 print:hidden">View project</Link>
+            </ReportSummary>
 
-            {expenses.length > 0 && <Breakdown costs={costs} revenue={totalRevenue} profit={profit} />}
+            {expenses.length > 0 && (
+                <ShareBar title={isProfit ? 'Where the revenue went' : 'Where the money was spent'}
+                    parts={[...costs, { key: 'profit', label: 'Profit', color: PROFIT_COLOR, amount: profit }]}>
+                    {!isProfit && totalRevenue > 0 && (
+                        <p className="text-sm text-red-600 mt-4">Costs are {formatBDT(-profit)} more than the revenue.</p>
+                    )}
+                </ShareBar>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
                 <Entries title="Revenue" rows={revenue} total={totalRevenue} totalLabel="Total revenue"
@@ -188,11 +136,7 @@ export default function ProjectPL({ project, revenue = [], expenses = [], profit
                 {project ? (
                     <Report project={project} revenue={revenue} expenses={expenses} profit={profit} />
                 ) : (
-                    <div className="card px-6 py-16 text-center">
-                        <ChartPieIcon className="w-10 h-10 text-gray-300 mx-auto" />
-                        <p className="text-sm font-medium text-gray-900 mt-3">No project selected</p>
-                        <p className="text-sm text-gray-500 mt-1">Choose a project above to see its revenue, costs and profit.</p>
-                    </div>
+                    <ReportEmpty icon={ChartPieIcon} title="No project selected" text="Choose a project above to see its revenue, costs and profit." />
                 )}
             </div>
         </AppLayout>

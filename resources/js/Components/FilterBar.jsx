@@ -65,7 +65,7 @@ export default function FilterBar({ routeName, routeParams, filters = {}, fields
                     </label>
                 );
             })}
-            <button type="submit" className="btn btn-secondary text-sm">Search</button>
+            {fields.some(f => f.type === 'search') && <button type="submit" className="btn btn-secondary text-sm">Search</button>}
             {active && (
                 <button type="button" onClick={reset} className="btn text-sm flex items-center gap-1 text-gray-500">
                     <XMarkIcon className="w-4 h-4" /> Clear

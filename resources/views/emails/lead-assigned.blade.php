@@ -70,7 +70,7 @@
                 @if($lead->estimated_value)
                     <div class="row">
                         <span class="label">Estimated Value</span>
-                        <span class="value">৳ {{ number_format((float) $lead->estimated_value, 2) }}</span>
+                        <span class="value">৳ {{ \App\Support\Taka::format((float) $lead->estimated_value) }}</span>
                     </div>
                 @endif
                 @if($lead->follow_up_at)

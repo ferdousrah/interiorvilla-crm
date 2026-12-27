@@ -44,7 +44,7 @@
                                                 </td>
                                                 <td align="right" style="padding-bottom:8px;">
                                                     <span style="font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em;">Total Amount</span><br>
-                                                    <strong style="font-size:22px; color:#4f46e5;">BDT {{ number_format($quotation->grand_total, 2) }}</strong>
+                                                    <strong style="font-size:22px; color:#4f46e5;">BDT {{ \App\Support\Taka::format($quotation->grand_total) }}</strong>
                                                 </td>
                                             </tr>
                                         </table>

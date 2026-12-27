@@ -379,15 +379,15 @@
                                 <td class="desc">@if(!empty($item->item_name))<span class="title">{{ $item->item_name }}</span>@endif<span class="body">{{ $item->description }}</span></td>
                                 <td class="num">{{ number_format($item->quantity, 2) }}</td>
                                 <td class="ctr">{{ $item->unit }}</td>
-                                <td class="num">{{ number_format($item->unit_rate, 2) }}</td>
-                                <td class="num">{{ number_format($item->total, 2) }}</td>
+                                <td class="num">{{ \App\Support\Taka::format($item->unit_rate) }}</td>
+                                <td class="num">{{ \App\Support\Taka::format($item->total) }}</td>
                             </tr>
                         @endforeach
 
                         {{-- Sub-total row for this section --}}
                         <tr class="subtotal-row">
                             <td colspan="5" class="label">SUB-TOTAL</td>
-                            <td class="num">{{ number_format($catTotal, 2) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format($catTotal) }}</td>
                         </tr>
                     @endforeach
 
@@ -395,7 +395,7 @@
                     @if((float) $quotation->transportation_amount > 0)
                         <tr class="grandline-row">
                             <td colspan="5"><strong>Transportation</strong></td>
-                            <td class="num">{{ number_format($quotation->transportation_amount, 2) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format($quotation->transportation_amount) }}</td>
                         </tr>
                     @endif
 
@@ -411,20 +411,20 @@
                                 <strong>Discount
                                     {{ $quotation->discount_type === 'percentage' ? "({$quotation->discount_value}%)" : '(Fixed)' }}</strong>
                             </td>
-                            <td class="num" style="color:#dc2626;">- {{ number_format($quotation->discount_amount, 2) }}</td>
+                            <td class="num" style="color:#dc2626;">- {{ \App\Support\Taka::format($quotation->discount_amount) }}</td>
                         </tr>
                     @endif
 
                     <tr class="grandline-row">
                         <td colspan="5" style="text-align:right;"><strong>TOTAL</strong></td>
-                        <td class="num">{{ number_format($totalBeforeSupervision, 2) }}</td>
+                        <td class="num">{{ \App\Support\Taka::format($totalBeforeSupervision) }}</td>
                     </tr>
 
                     {{-- Supervision & Implementation --}}
                     @if((float) $quotation->supervision_amount > 0)
                         <tr class="grandline-row">
                             <td colspan="5"><strong>Supervision &amp; Implementation {{ rtrim(rtrim(number_format($quotation->supervision_pct, 2), '0'), '.') }}%</strong></td>
-                            <td class="num">{{ number_format($quotation->supervision_amount, 2) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format($quotation->supervision_amount) }}</td>
                         </tr>
                     @endif
 
@@ -432,14 +432,14 @@
                     @if((float) $quotation->vat_amount > 0)
                         <tr class="grandline-row">
                             <td colspan="5"><strong>VAT ({{ $quotation->vat_pct }}%)</strong></td>
-                            <td class="num">{{ number_format($quotation->vat_amount, 2) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format($quotation->vat_amount) }}</td>
                         </tr>
                     @endif
 
                     {{-- GRAND TOTAL --}}
                     <tr class="final-row">
                         <td colspan="5" style="text-align:right;">GRAND TOTAL (BDT)</td>
-                        <td class="num">{{ number_format($quotation->grand_total, 2) }}</td>
+                        <td class="num">{{ \App\Support\Taka::format($quotation->grand_total) }}</td>
                     </tr>
                 </tbody>
             </table>

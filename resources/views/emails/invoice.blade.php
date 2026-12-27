@@ -44,7 +44,7 @@
                                                 </td>
                                                 <td align="right" style="padding-bottom:8px;">
                                                     <span style="font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:0.05em;">Grand Total</span><br>
-                                                    <strong style="font-size:22px; color:#dc2626;">BDT {{ number_format($invoice->grand_total, 2) }}</strong>
+                                                    <strong style="font-size:22px; color:#dc2626;">BDT {{ \App\Support\Taka::format($invoice->grand_total) }}</strong>
                                                 </td>
                                             </tr>
                                         </table>
@@ -62,7 +62,7 @@
                                             @php $balance = (float) $invoice->grand_total - (float) $invoice->paid_amount; @endphp
                                             @if($balance > 0.01)
                                                 <p style="margin:6px 0 0; font-size:13px; color:#991b1b;">
-                                                    <strong>Balance Due:</strong> BDT {{ number_format($balance, 2) }}
+                                                    <strong>Balance Due:</strong> BDT {{ \App\Support\Taka::format($balance) }}
                                                 </p>
                                             @else
                                                 <p style="margin:6px 0 0; font-size:13px; color:#065f46;">

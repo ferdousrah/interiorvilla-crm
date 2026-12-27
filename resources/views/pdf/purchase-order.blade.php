@@ -4,53 +4,68 @@
     <meta charset="UTF-8">
     <title>Purchase Order {{ $po->code }}</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1a1a1a; }
-        .header { display: flex; justify-content: space-between; padding: 24px; border-bottom: 2px solid #4f46e5; margin-bottom: 20px; }
-        .company-name { font-size: 18px; font-weight: bold; color: #4f46e5; }
-        .po-title { font-size: 20px; font-weight: bold; color: #4f46e5; text-align: right; }
-        .section { padding: 0 24px; margin-bottom: 16px; }
-        table { width: calc(100% - 48px); margin: 0 24px; border-collapse: collapse; }
-        th { background: #f5f3ff; padding: 8px 10px; text-align: left; font-size: 10px; text-transform: uppercase; color: #666; border-bottom: 1px solid #ddd; }
-        td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; }
-        .text-right { text-align: right; }
-        .footer { position: fixed; bottom: 0; width: 100%; text-align: center; padding: 10px; border-top: 1px solid #eee; font-size: 10px; color: #999; }
+        @page { margin: 12mm 10mm 28mm; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: DejaVu Sans, sans-serif; font-size: 11px; line-height: 1.45; color: #1f2937; }
+        .logo { margin-bottom: 36px; }
+        .logo img { max-height: 80px; max-width: 240px; display: block; }
+        .logo .name { font-size: 17px; font-weight: bold; color: #111827; }
+        .hdr { width: 100%; border-collapse: collapse; margin-bottom: 22px; font-size: 13px; line-height: 1.6; }
+        .hdr td { vertical-align: top; padding: 0; }
+        .hdr .title { text-align: center; font-size: 20px; font-weight: bold; color: #111827; letter-spacing: 0.08em; line-height: 1; white-space: nowrap; }
+        .hdr .lbl { margin-top: 14px; color: #6b7280; }
+        .hdr .strong { font-weight: bold; color: #111827; }
+        .items { width: 100%; border-collapse: collapse; }
+        .items th { background: #f9fafb; padding: 8px 10px; text-align: left; color: #374151; border: 1px solid #d1d5db; }
+        .items td { padding: 7px 10px; border: 1px solid #e5e7eb; vertical-align: top; }
+        .items .text-right { text-align: right; white-space: nowrap; }
+        .totals { text-align: right; margin-top: 12px; padding: 0 10px; page-break-inside: avoid; }
+        .totals .grand { font-weight: bold; font-size: 13px; color: #111827; margin-top: 6px; border-top: 2px solid #111827; padding-top: 6px; }
+        .footer { position: fixed; bottom: -20mm; left: 0; right: 0; text-align: center; padding-top: 8px; border-top: 1px solid #d1d5db; font-size: 10px; color: #4b5563; }
+        .footer .addr { font-weight: bold; font-size: 11px; color: #1f2937; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div>
-            <div class="company-name">Interior Villa BD</div>
-            <div style="font-size: 10px; color: #666; margin-top: 4px;">Dhaka, Bangladesh</div>
-        </div>
-        <div>
-            <div class="po-title">PURCHASE ORDER</div>
-            <div style="font-size: 10px; color: #666; text-align: right; margin-top: 4px;">
-                <strong>{{ $po->code }}</strong><br>
-                Date: {{ $po->order_date->format('d M Y') }}
-            </div>
-        </div>
+    <div class="footer">
+        @if(!empty($companyAddress))<div class="addr">{{ $companyAddress }}</div>@endif
+        <div>{{ implode(' | ', array_filter([
+            $companyName,
+            $companyPhones ? 'Cell: ' . $companyPhones : null,
+            $companyEmail ? 'Email: ' . $companyEmail : null,
+        ])) }}</div>
     </div>
 
-    <div class="section">
-        <div style="display: flex; gap: 40px;">
-            <div>
-                <h4 style="font-size: 10px; text-transform: uppercase; color: #999; margin-bottom: 6px;">Vendor</h4>
-                <p><strong>{{ $po->vendor->name }}</strong></p>
-                <p>{{ $po->vendor->phone }}</p>
-                @if($po->vendor->address)<p>{{ $po->vendor->address }}</p>@endif
-            </div>
-            @if($po->project)
-            <div>
-                <h4 style="font-size: 10px; text-transform: uppercase; color: #999; margin-bottom: 6px;">Project</h4>
-                <p><strong>{{ $po->project->name }}</strong></p>
-                <p>{{ $po->project->code }}</p>
-            </div>
-            @endif
-        </div>
+    {{-- Same header layout as the invoice (invoices/public/show) --}}
+    <div class="logo">
+        @if(!empty($companyLogo))
+            <img src="{{ $companyLogo }}" alt="{{ $companyName }}">
+        @else
+            <div class="name">{{ $companyName }}</div>
+        @endif
     </div>
 
-    <table>
+    <table class="hdr">
+        <tr>
+            <td style="width: 33.33%; padding-right: 12px;">
+                <div>PO No: <span class="strong">{{ $po->code }}</span></div>
+                <div class="lbl">Vendor</div>
+                <div class="strong">{{ $po->vendor->name }}</div>
+                @if($po->vendor->phone)<div>{{ $po->vendor->phone }}</div>@endif
+                @if($po->vendor->address)<div>{{ $po->vendor->address }}</div>@endif
+            </td>
+            <td class="title" style="width: 33.33%;">PURCHASE ORDER</td>
+            <td style="width: 33.33%; text-align: right; padding-left: 12px;">
+                <div>Date: <span class="strong">{{ $po->order_date->format('d M Y') }}</span></div>
+                @if($po->project)
+                    <div class="lbl">Project</div>
+                    <div class="strong">{{ $po->project->name }}</div>
+                    <div>{{ $po->project->code }}</div>
+                @endif
+            </td>
+        </tr>
+    </table>
+
+    <table class="items">
         <thead>
             <tr>
                 <th>#</th>
@@ -75,15 +90,13 @@
         </tbody>
     </table>
 
-    <div style="padding: 12px 24px; text-align: right; margin-top: 12px;">
+    <div class="totals">
         <div>Subtotal: BDT {{ \App\Support\Taka::format($po->subtotal) }}</div>
         @if($po->vat_amount > 0)<div>VAT: BDT {{ \App\Support\Taka::format($po->vat_amount) }}</div>@endif
         @if($po->other_charges > 0)<div>Other Charges: BDT {{ \App\Support\Taka::format($po->other_charges) }}</div>@endif
-        <div style="font-weight: bold; font-size: 13px; color: #4f46e5; margin-top: 6px; border-top: 2px solid #4f46e5; padding-top: 6px;">
+        <div class="grand">
             Grand Total: BDT {{ \App\Support\Taka::format($po->grand_total) }}
         </div>
     </div>
-
-    <div class="footer">Interior Villa BD | Purchase Order {{ $po->code }}</div>
 </body>
 </html>

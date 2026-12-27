@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\PurchaseOrder;
+use App\Models\Setting;
 use App\Models\StockTransaction;
 use App\Models\Vendor;
 use App\Models\VendorPayment;
@@ -248,9 +249,22 @@ class PurchaseOrderController extends Controller
     public function pdf(PurchaseOrder $purchaseOrder)
     {
         $this->authorize('viewAny', \App\Models\Vendor::class);
-        $purchaseOrder->load(['vendor', 'items.inventoryItem']);
+        $purchaseOrder->load(['vendor', 'project', 'items.inventoryItem']);
 
-        $pdf = Pdf::loadView('pdf.purchase-order', ['po' => $purchaseOrder]);
+        // Same logo as the invoice, embedded so DomPDF can read it
+        $logo = Setting::get('quotation_logo') ?: Setting::get('company_logo');
+        $logoFile = $logo ? storage_path('app/public/' . $logo) : null;
+
+        $pdf = Pdf::loadView('pdf.purchase-order', [
+            'po'             => $purchaseOrder,
+            'companyName'    => Setting::get('company_name', 'Interior Villa'),
+            'companyAddress' => Setting::get('company_address'),
+            'companyPhones'  => implode(', ', array_filter([Setting::get('company_phone'), Setting::get('company_phone2')])),
+            'companyEmail'   => Setting::get('company_email'),
+            'companyLogo'    => $logoFile && is_file($logoFile)
+                ? 'data:image/' . pathinfo($logoFile, PATHINFO_EXTENSION) . ';base64,' . base64_encode(file_get_contents($logoFile))
+                : null,
+        ])->setPaper('a4');
         return $pdf->stream("PO-{$purchaseOrder->code}.pdf");
     }
 }

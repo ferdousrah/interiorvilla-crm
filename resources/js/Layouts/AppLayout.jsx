@@ -689,7 +689,7 @@ export default function AppLayout({ children, title, breadcrumbs }) {
     }, [isMobile, mobileMenuOpen]);
 
     return (
-        <div className="flex h-screen bg-gray-50 overflow-hidden">
+        <div className="flex h-screen bg-gray-50 overflow-hidden print:block print:h-auto print:overflow-visible print:bg-white">
 
             {/* ── Desktop Sidebar ────────────────── */}
             {!isMobile && (
@@ -717,7 +717,7 @@ export default function AppLayout({ children, title, breadcrumbs }) {
             )}
 
             {/* ── Main Content ───────────────────── */}
-            <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+            <div className="flex-1 flex flex-col overflow-hidden min-w-0 print:block print:overflow-visible">
                 {/* Topbar */}
                 <header className="topbar" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
                     <button

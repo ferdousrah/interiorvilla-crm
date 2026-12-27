@@ -276,7 +276,8 @@ class ReportController extends Controller
 
         if ($projectId) {
             $project = Project::with([
-                'client:id,name', 'invoices', 'purchaseOrders',
+                'client:id,name', 'invoices',
+                'purchaseOrders' => fn ($q) => $q->with(['vendor:id,name', 'items'])->withSum('payments', 'amount'),
                 'expenses' => fn ($q) => $q->where('status', 'approved')->with(['accountHead', 'category']),
             ])
                 ->find($projectId);
@@ -286,16 +287,23 @@ class ReportController extends Controller
                 $revenue = $project->invoices->toBase()->where('status', '!=', 'cancelled')->map(fn ($i) => [
                     'id'          => $i->id,
                     'status'      => $i->status,
+                    'code'        => $i->code,
+                    'due_date'    => $i->due_date?->toDateString(),
+                    'paid'        => (float) $i->paid_amount,
                     'description' => "Invoice {$i->code}",
                     'amount'      => (float) $i->grand_total,
                     'date'        => (string) $i->invoice_date?->toDateString(),
-                ])->values();
+                ])->sortBy('date')->values();
 
                 $poLines = $project->purchaseOrders->toBase()
                     ->whereNotIn('status', ['cancelled'])
                     ->map(fn ($p) => [
                         'type'        => 'purchase',
                         'id'          => $p->id,
+                        'code'        => $p->code,
+                        'vendor'      => $p->vendor?->name,
+                        'details'     => $p->items->pluck('description')->filter()->implode(', '),
+                        'paid'        => (float) $p->payments_sum_amount,
                         'description' => "Purchase {$p->code}",
                         'amount'      => (float) $p->grand_total,
                         'date'        => (string) $p->order_date?->toDateString(),
@@ -303,6 +311,10 @@ class ReportController extends Controller
 
                 $expenseLines = $project->expenses->toBase()->map(fn ($e) => [
                     'type'        => 'expense',
+                    'code'        => $e->code,
+                    'details'     => $e->description,
+                    'note'        => $e->category?->name ?? $e->accountHead?->name,
+                    'paid'        => (float) $e->amount,
                     'description' => $e->description ?: ($e->category?->name ?? $e->accountHead?->name ?? 'Expense'),
                     'amount'      => (float) $e->amount,
                     'date'        => (string) $e->expense_date?->toDateString(),
@@ -314,6 +326,11 @@ class ReportController extends Controller
                     ->get()->toBase()
                     ->map(fn ($p) => [
                         'type'        => 'work',
+                        'code'        => $p->code,
+                        'vendor'      => $p->vendor?->name,
+                        'details'     => $p->costHead?->name ?? 'Work',
+                        'note'        => $p->notes,
+                        'paid'        => (float) $p->amount,
                         'description' => trim(($p->vendor?->name ?? 'Vendor') . ' · ' . ($p->costHead?->name ?? 'Work') . " ({$p->code})"),
                         'amount'      => (float) $p->amount,
                         'date'        => (string) $p->payment_date?->toDateString(),

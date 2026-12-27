@@ -125,14 +125,14 @@ export function ReportTable({ title, count, columns, rows, rowKey = (_, i) => i,
                         <tbody className="divide-y divide-gray-100">
                             {rows.map((row, r) => (
                                 <tr key={rowKey(row, r)} className="hover:bg-gray-50">
-                                    {columns.map((c, i) => <td key={i} className={`px-3 first:pl-5 last:pr-5 py-3 text-sm print:px-1.5 print:text-[11px] text-gray-900 ${side(c)} ${c.className ?? ''}`}>{c.cell(row)}</td>)}
+                                    {columns.map((c, i) => <td key={i} className={`px-3 first:pl-5 last:pr-5 py-3 text-sm print:px-1.5 print:py-1.5 print:text-[11px] print:leading-tight text-gray-900 ${side(c)} ${c.className ?? ''}`}>{c.cell(row)}</td>)}
                                 </tr>
                             ))}
                         </tbody>
                         {hasTotals && (
                             <tfoot>
                                 <tr className="bg-gray-50 border-t border-gray-100">
-                                    {columns.map((c, i) => <td key={i} className={`px-3 first:pl-5 last:pr-5 py-3 text-sm print:px-1.5 print:text-[11px] font-semibold text-gray-900 ${side(c)}`}>{i === 0 ? 'Total' : c.total}</td>)}
+                                    {columns.map((c, i) => <td key={i} className={`px-3 first:pl-5 last:pr-5 py-3 text-sm print:px-1.5 print:py-1.5 print:text-[11px] print:leading-tight font-semibold text-gray-900 ${side(c)}`}>{i === 0 ? 'Total' : c.total}</td>)}
                                 </tr>
                             </tfoot>
                         )}

@@ -201,6 +201,9 @@
     .sidebar, .topbar, .btn, button, nav { display: none !important; }
     .card { border: none !important; box-shadow: none !important; }
     main { padding: 0 !important; overflow: visible !important; }
+    .card.overflow-hidden, .card .overflow-x-auto { overflow: visible !important; }
+    tr { break-inside: avoid; }
+    tfoot { display: table-row-group; } /* show totals once, at the end, not on every page */
 }
 
 /* ── Animations ───────────────────────────── */

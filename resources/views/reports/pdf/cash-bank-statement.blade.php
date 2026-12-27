@@ -1,5 +1,5 @@
 @php
-    $title = 'CASH &amp; BANK STATEMENT';
+    $title = 'CASH & BANK STATEMENT';
     $subtitle = $accountHead ? "{$accountHead->code} — {$accountHead->name}" : 'No account selected';
 @endphp
 

@@ -1,17 +1,26 @@
 @php
-    $title = 'PROJECT PROFIT &amp; LOSS';
+    $title = 'PROJECT PROFIT & LOSS';
     $subtitle = $project ? $project->name : 'No project selected';
 @endphp
 
 @extends('reports.pdf._layout')
 
 @section('content')
+    <style>
+        table.detail { font-size: 9px; }
+        table.detail th { font-size: 8px; padding: 5px; }
+        table.detail td { padding: 5px; }
+        table.detail .nw { white-space: nowrap; }
+    </style>
     @if(!$project)
         <p class="empty">Select a project to generate P&amp;L.</p>
     @else
         @php
             $totalRev = collect($revenue)->sum('amount');
             $totalExp = collect($expenses)->sum('amount');
+            $date = fn ($d) => $d ? \Carbon\Carbon::parse($d)->format('d M Y') : '-';
+            $due = fn ($row) => max(0, $row['amount'] - $row['paid']);
+            $types = ['purchase' => 'Purchase', 'expense' => 'Other expense', 'work' => 'Vendor work'];
         @endphp
 
         <div class="section-info">
@@ -24,54 +33,81 @@
 
         {{-- REVENUE --}}
         <h3 style="font-size:12px; margin:12px 0 6px; color:#065f46; text-transform:uppercase; letter-spacing:0.5px;">Revenue</h3>
-        <table class="data">
+        <table class="data detail">
             <thead>
                 <tr>
-                    <th style="width:90px;">Date</th>
-                    <th>Description</th>
-                    <th class="num" style="width:130px;">Amount</th>
+                    <th style="width:62px;">Date</th>
+                    <th>Invoice</th>
+                    <th style="width:62px;">Due date</th>
+                    <th>Status</th>
+                    <th class="num" style="width:78px;">Amount</th>
+                    <th class="num" style="width:78px;">Received</th>
+                    <th class="num" style="width:78px;">Due</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($revenue as $r)
                     <tr>
-                        <td>{{ \Carbon\Carbon::parse($r['date'])->format('d M Y') }}</td>
-                        <td>{{ $r['description'] }}</td>
+                        <td class="nw">{{ $date($r['date']) }}</td>
+                        <td class="nw">{{ $r['code'] }}</td>
+                        <td class="nw">{{ $date($r['due_date']) }}</td>
+                        <td>{{ ucfirst(str_replace('_', ' ', $r['status'])) }}</td>
                         <td class="num" style="color:#059669;">{{ number_format($r['amount'], 2) }}</td>
+                        <td class="num">{{ number_format($r['paid'], 2) }}</td>
+                        <td class="num">{{ $due($r) > 0 ? number_format($due($r), 2) : '-' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="3" class="empty">No revenue recorded.</td></tr>
+                    <tr><td colspan="7" class="empty">No revenue recorded.</td></tr>
                 @endforelse
                 <tr class="total-row">
-                    <td colspan="2">TOTAL REVENUE</td>
+                    <td colspan="4">TOTAL REVENUE</td>
                     <td class="num" style="color:#059669;">{{ number_format($totalRev, 2) }}</td>
+                    <td class="num">{{ number_format(collect($revenue)->sum('paid'), 2) }}</td>
+                    <td class="num">{{ number_format(collect($revenue)->sum($due), 2) }}</td>
                 </tr>
             </tbody>
         </table>
 
         {{-- EXPENSES --}}
         <h3 style="font-size:12px; margin:14px 0 6px; color:#991b1b; text-transform:uppercase; letter-spacing:0.5px;">Expenses &amp; Purchases</h3>
-        <table class="data">
+        <table class="data detail">
             <thead>
                 <tr>
-                    <th style="width:90px;">Date</th>
-                    <th>Description</th>
-                    <th class="num" style="width:130px;">Amount</th>
+                    <th style="width:62px;">Date</th>
+                    <th style="width:74px;">Reference</th>
+                    <th style="width:58px;">Type</th>
+                    <th style="width:70px;">Vendor</th>
+                    <th>Details</th>
+                    <th class="num" style="width:68px;">Amount</th>
+                    <th class="num" style="width:68px;">Paid</th>
+                    <th class="num" style="width:68px;">Due</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($expenses as $e)
                     <tr>
-                        <td>{{ \Carbon\Carbon::parse($e['date'])->format('d M Y') }}</td>
-                        <td>{{ $e['description'] }}</td>
+                        <td class="nw">{{ $date($e['date']) }}</td>
+                        <td class="nw">{{ $e['code'] }}</td>
+                        <td>{{ $types[$e['type']] }}</td>
+                        <td>{{ ($e['vendor'] ?? null) ?: '-' }}</td>
+                        <td>
+                            {{ $e['details'] ?: '-' }}
+                            @if(!empty($e['note']) && $e['note'] !== $e['details'])
+                                <br><span style="color:#6b7280;">{{ $e['note'] }}</span>
+                            @endif
+                        </td>
                         <td class="num" style="color:#dc2626;">{{ number_format($e['amount'], 2) }}</td>
+                        <td class="num">{{ number_format($e['paid'], 2) }}</td>
+                        <td class="num">{{ $due($e) > 0 ? number_format($due($e), 2) : '-' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="3" class="empty">No expenses recorded.</td></tr>
+                    <tr><td colspan="8" class="empty">No expenses recorded.</td></tr>
                 @endforelse
                 <tr class="total-row">
-                    <td colspan="2">TOTAL EXPENSES</td>
+                    <td colspan="5">TOTAL EXPENSES</td>
                     <td class="num" style="color:#dc2626;">{{ number_format($totalExp, 2) }}</td>
+                    <td class="num">{{ number_format(collect($expenses)->sum('paid'), 2) }}</td>
+                    <td class="num">{{ number_format(collect($expenses)->sum($due), 2) }}</td>
                 </tr>
             </tbody>
         </table>

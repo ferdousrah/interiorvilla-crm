@@ -5,7 +5,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import ReportActions from '@/Components/ReportActions';
 import SearchSelect from '@/Components/SearchSelect';
-import { ReportEmpty, ReportSummary, ShareBar, percent, sumBy } from '@/Components/Report';
+import { ReportEmpty, ReportSummary, ReportTable, ShareBar, percent, sumBy } from '@/Components/Report';
 import Badge from '@/Components/Badge';
 import { formatBDT, formatDate } from '@/utils/formatters';
 
@@ -16,41 +16,19 @@ const COST_TYPES = [
 ];
 const PROFIT_COLOR = '#059669';
 
-function Entries({ title, rows, total, totalLabel, emptyText, href, tag }) {
-    return (
-        <section className="card overflow-hidden flex flex-col">
-            <div className="px-5 py-4 flex items-baseline justify-between gap-3 border-b border-gray-100">
-                <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
-                {rows.length > 0 && <span className="text-xs text-gray-500">{rows.length} {rows.length === 1 ? 'entry' : 'entries'}</span>}
-            </div>
-            {rows.length === 0 ? (
-                <p className="px-5 py-10 text-center text-sm text-gray-500 flex-1">{emptyText}</p>
-            ) : (
-                <ul className="divide-y divide-gray-100 flex-1">
-                    {rows.map((row, i) => {
-                        const url = href(row);
-                        return (
-                            <li key={i} className="px-5 py-3 flex items-start justify-between gap-4">
-                                <div className="min-w-0">
-                                    {url
-                                        ? <Link href={url} className="text-sm font-medium text-gray-900 hover:text-primary-700 hover:underline break-words">{row.description}</Link>
-                                        : <p className="text-sm font-medium text-gray-900 break-words">{row.description}</p>}
-                                    <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-500">
-                                        <span>{formatDate(row.date)}</span>
-                                        {tag(row)}
-                                    </div>
-                                </div>
-                                <span className="text-sm tabular-nums text-gray-900 whitespace-nowrap">{formatBDT(row.amount)}</span>
-                            </li>
-                        );
-                    })}
-                </ul>
-            )}
-            <div className="px-5 py-3 flex justify-between gap-4 bg-gray-50 border-t border-gray-100 text-sm font-semibold text-gray-900">
-                <span>{totalLabel}</span>
-                <span className="tabular-nums">{formatBDT(total)}</span>
-            </div>
-        </section>
+/** What is left to pay on a row; an overpaid row has nothing due. */
+const dueOn = row => Math.max(0, row.amount - row.paid);
+
+function Due({ amount }) {
+    return amount > 0 ? <span className="text-red-600">{formatBDT(amount)}</span> : '—';
+}
+
+function TypeTag({ type }) {
+    const found = COST_TYPES.find(t => t.key === type);
+    return found && (
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap print:whitespace-normal">
+            <span className="w-2 h-2 rounded-sm flex-shrink-0" style={{ backgroundColor: found.color, printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }} /> {found.label}
+        </span>
     );
 }
 
@@ -89,23 +67,36 @@ function Report({ project, revenue, expenses, profit }) {
                 </ShareBar>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                <Entries title="Revenue" rows={revenue} total={totalRevenue} totalLabel="Total revenue"
-                    emptyText="No invoices for this project yet."
-                    href={row => route('accounts.invoices.show', row.id)}
-                    tag={row => <Badge status={row.status} />} />
-                <Entries title="Expenses" rows={expenses} total={totalExpense} totalLabel="Total expenses"
-                    emptyText="No costs recorded yet, so the profit above is the full revenue."
-                    href={row => (row.type === 'purchase' ? route('procurement.purchase-orders.show', row.id) : null)}
-                    tag={row => {
-                        const type = COST_TYPES.find(t => t.key === row.type);
-                        return type && (
-                            <span className="inline-flex items-center gap-1.5">
-                                <span className="w-2 h-2 rounded-sm" style={{ backgroundColor: type.color }} /> {type.label}
-                            </span>
-                        );
-                    }} />
-            </div>
+            <ReportTable title="Revenue" rows={revenue} rowKey={r => r.id} emptyText="No invoices for this project yet."
+                columns={[
+                    { label: 'Date', cell: r => formatDate(r.date), className: 'whitespace-nowrap' },
+                    { label: 'Invoice', cell: r => <Link href={route('accounts.invoices.show', r.id)} className="font-medium whitespace-nowrap hover:text-primary-700 hover:underline">{r.code}</Link> },
+                    { label: 'Due date', cell: r => formatDate(r.due_date), className: 'whitespace-nowrap' },
+                    { label: 'Status', cell: r => <Badge status={r.status} /> },
+                    { label: 'Amount', align: 'right', cell: r => formatBDT(r.amount), className: 'font-medium', total: formatBDT(totalRevenue) },
+                    { label: 'Received', align: 'right', cell: r => formatBDT(r.paid), total: formatBDT(sumBy(revenue, 'paid')) },
+                    { label: 'Due', align: 'right', cell: r => <Due amount={dueOn(r)} />, total: formatBDT(revenue.reduce((t, r) => t + dueOn(r), 0)) },
+                ]} />
+
+            <ReportTable title="Expenses" rows={expenses} emptyText="No costs recorded yet, so the profit above is the full revenue."
+                columns={[
+                    { label: 'Date', cell: e => formatDate(e.date), className: 'whitespace-nowrap' },
+                    {
+                        label: 'Reference', className: 'font-medium whitespace-nowrap',
+                        cell: e => (e.type === 'purchase'
+                            ? <Link href={route('procurement.purchase-orders.show', e.id)} className="hover:text-primary-700 hover:underline">{e.code}</Link>
+                            : e.code),
+                    },
+                    { label: 'Type', cell: e => <TypeTag type={e.type} /> },
+                    { label: 'Vendor', cell: e => e.vendor || '—' },
+                    {
+                        label: 'Details', className: 'min-w-[14rem] print:min-w-0',
+                        cell: e => <>{e.details || '—'}{e.note && e.note !== e.details && <p className="text-xs print:text-[10px] text-gray-500">{e.note}</p>}</>,
+                    },
+                    { label: 'Amount', align: 'right', cell: e => formatBDT(e.amount), className: 'font-medium', total: formatBDT(totalExpense) },
+                    { label: 'Paid', align: 'right', cell: e => formatBDT(e.paid), total: formatBDT(sumBy(expenses, 'paid')) },
+                    { label: 'Due', align: 'right', cell: e => <Due amount={dueOn(e)} />, total: formatBDT(expenses.reduce((t, e) => t + dueOn(e), 0)) },
+                ]} />
         </div>
     );
 }
@@ -124,7 +115,7 @@ export default function ProjectPL({ project, revenue = [], expenses = [], profit
             <PageHeader title="Project Profit & Loss" subtitle="Invoiced revenue against project costs" back={route('accounts.reports.index')}>
                 {project && <ReportActions filters={{ project_id: project.id }} />}
             </PageHeader>
-            <div className="p-4 sm:p-6 space-y-4 max-w-6xl">
+            <div className="p-4 sm:p-6 space-y-4">
                 <div className="max-w-sm print:hidden">
                     <label className="form-label">Project</label>
                     <SearchSelect className="form-input" value={projectId} onChange={e => pickProject(e.target.value)}>

@@ -272,27 +272,33 @@ class ReportController extends Controller
 
         if ($projectId) {
             $project = Project::with([
-                'invoices', 'purchaseOrders',
+                'client:id,name', 'invoices', 'purchaseOrders',
                 'expenses' => fn ($q) => $q->where('status', 'approved')->with(['accountHead', 'category']),
             ])
                 ->find($projectId);
 
             if ($project) {
-                $revenue = $project->invoices->map(fn ($i) => [
+                // toBase(): an empty Eloquent collection stays one after map() and cannot merge plain arrays.
+                $revenue = $project->invoices->toBase()->where('status', '!=', 'cancelled')->map(fn ($i) => [
+                    'id'          => $i->id,
+                    'status'      => $i->status,
                     'description' => "Invoice {$i->code}",
                     'amount'      => (float) $i->grand_total,
                     'date'        => (string) $i->invoice_date?->toDateString(),
                 ])->values();
 
-                $poLines = $project->purchaseOrders
+                $poLines = $project->purchaseOrders->toBase()
                     ->whereNotIn('status', ['cancelled'])
                     ->map(fn ($p) => [
+                        'type'        => 'purchase',
+                        'id'          => $p->id,
                         'description' => "Purchase {$p->code}",
                         'amount'      => (float) $p->grand_total,
                         'date'        => (string) $p->order_date?->toDateString(),
                     ]);
 
-                $expenseLines = $project->expenses->map(fn ($e) => [
+                $expenseLines = $project->expenses->toBase()->map(fn ($e) => [
+                    'type'        => 'expense',
                     'description' => $e->description ?: ($e->category?->name ?? $e->accountHead?->name ?? 'Expense'),
                     'amount'      => (float) $e->amount,
                     'date'        => (string) $e->expense_date?->toDateString(),
@@ -301,8 +307,9 @@ class ReportController extends Controller
                 // Work paid straight to a vendor (carpenter, painter…) — purchases are already counted above.
                 $directLines = VendorPayment::with(['vendor:id,name', 'costHead:id,name'])
                     ->where('project_id', $project->id)->whereNull('po_id')->whereNotNull('cost_head_id')
-                    ->get()
+                    ->get()->toBase()
                     ->map(fn ($p) => [
+                        'type'        => 'work',
                         'description' => trim(($p->vendor?->name ?? 'Vendor') . ' · ' . ($p->costHead?->name ?? 'Work') . " ({$p->code})"),
                         'amount'      => (float) $p->amount,
                         'date'        => (string) $p->payment_date?->toDateString(),

@@ -4,6 +4,7 @@ import PageHeader from '@/Components/PageHeader';
 import Badge from '@/Components/Badge';
 import FormField from '@/Components/FormField';
 import Modal from '@/Components/Modal';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { Fragment, useState } from 'react';
 import axios from 'axios';
@@ -43,15 +44,15 @@ function RecordPaymentForm({ invoice, accountHeads = [], onClose }) {
                         <input type="date" className="form-input text-sm" value={data.receipt_date} onChange={e => setData('receipt_date', e.target.value)} />
                     </FormField>
                     <FormField label="Method" error={errors.payment_method} required>
-                        <select className="form-input text-sm" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                        <SearchSelect className="form-input text-sm" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
                             {['cash','bank_transfer','cheque','bkash','nagad','rocket','other'].map(m => <option key={m} value={m}>{m.replace('_', ' ')}</option>)}
-                        </select>
+                        </SearchSelect>
                     </FormField>
                     <FormField label="Received Into (Account)" error={errors.account_head_id} required>
-                        <select className="form-input text-sm" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
+                        <SearchSelect className="form-input text-sm" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
                             <option value="">— select —</option>
                             {accountHeads.map(a => <option key={a.id} value={a.id}>{a.code} — {a.name}</option>)}
-                        </select>
+                        </SearchSelect>
                     </FormField>
                     <FormField label="Reference" error={errors.reference}>
                         <input className="form-input text-sm" value={data.reference} onChange={e => setData('reference', e.target.value)} placeholder="cheque no., txn id…" />

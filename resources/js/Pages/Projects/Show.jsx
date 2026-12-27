@@ -3,6 +3,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import Badge from '@/Components/Badge';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { PencilIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
@@ -27,9 +28,9 @@ function TaskForm({ project, onClose }) {
             </FormField>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <FormField label="Priority" error={errors.priority}>
-                    <select className="form-input text-sm" value={data.priority} onChange={e => setData('priority', e.target.value)}>
+                    <SearchSelect className="form-input text-sm" value={data.priority} onChange={e => setData('priority', e.target.value)}>
                         {['low','medium','high','critical'].map(p => <option key={p} value={p}>{p}</option>)}
-                    </select>
+                    </SearchSelect>
                 </FormField>
                 <FormField label="Due Date" error={errors.due_date}>
                     <input type="date" className="form-input text-sm" value={data.due_date} onChange={e => setData('due_date', e.target.value)} />
@@ -159,10 +160,10 @@ export default function ProjectShow({ project, users }) {
                                                 <p className="font-medium text-gray-900">{task.title}</p>
                                                 {task.due_date && <p className="text-xs text-gray-400 mt-1">{formatDate(task.due_date)}</p>}
                                                 <div className="flex gap-2 mt-2">
-                                                    <select value={task.status} onChange={e => updateTaskStatus(task.id, e.target.value)}
+                                                    <SearchSelect value={task.status} onChange={e => updateTaskStatus(task.id, e.target.value)}
                                                         className="text-xs border-gray-200 rounded px-1 py-0.5 flex-1">
                                                         {TASK_STATUSES.map(s => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
-                                                    </select>
+                                                    </SearchSelect>
                                                     <button onClick={() => deleteTask(task.id)} className="text-gray-300 hover:text-red-500">
                                                         <TrashIcon className="w-3 h-3" />
                                                     </button>

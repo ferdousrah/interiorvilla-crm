@@ -3,6 +3,7 @@ import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT } from '@/utils/formatters';
 
 const PAYMENT_METHODS = ['cash', 'bank_transfer', 'cheque', 'bkash', 'nagad', 'rocket', 'other'];
@@ -44,10 +45,10 @@ export default function ReceiptCreate({ clients, accountHeads, incomeSources = [
                 <form onSubmit={submit} className="card p-6 space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <FormField label="Client" error={errors.client_id} required>
-                            <select className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
                                 <option value="">Select client…</option>
                                 {clients.map(c => <option key={c.id} value={c.id}>{c.name} ({c.code})</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
 
                         <FormField label="Amount (৳)" error={errors.amount} required>
@@ -55,10 +56,10 @@ export default function ReceiptCreate({ clients, accountHeads, incomeSources = [
                         </FormField>
 
                         <FormField label="Income Source" error={errors.income_source}>
-                            <select className="form-input" value={data.income_source} onChange={e => setData('income_source', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.income_source} onChange={e => setData('income_source', e.target.value)}>
                                 <option value="">— Select —</option>
                                 {incomeSources.map(s => <option key={s} value={s}>{s}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
 
                         <FormField label="Receipt Date" error={errors.receipt_date} required>
@@ -66,16 +67,16 @@ export default function ReceiptCreate({ clients, accountHeads, incomeSources = [
                         </FormField>
 
                         <FormField label="Payment Method" error={errors.payment_method} required>
-                            <select className="form-input" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
                                 {PAYMENT_METHODS.map(m => <option key={m} value={m} className="capitalize">{m.replace(/_/g, ' ')}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
 
                         <FormField label="Received Into (Account)" error={errors.account_head_id} required>
-                            <select className="form-input" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
                                 <option value="">Select account…</option>
                                 {accountHeads.map(h => <option key={h.id} value={h.id}>{h.code} — {h.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
 
                         <FormField label="Reference (Cheque/TxID)" error={errors.reference}>

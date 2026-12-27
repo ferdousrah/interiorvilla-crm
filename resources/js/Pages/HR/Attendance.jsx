@@ -5,6 +5,7 @@ import PageHeader from '@/Components/PageHeader';
 import FilterBar from '@/Components/FilterBar';
 import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 
 const STATUS_OPTIONS = ['present', 'absent', 'half_day', 'on_leave', 'holiday', 'off'];
 
@@ -141,11 +142,11 @@ export default function Attendance({ employees, attendance, month, filters = {},
                         </div>
                         <div>
                             <label className="block text-xs text-gray-500 mb-1">Status</label>
-                            <select className="form-input" value={bulkStatus} onChange={e => setBulkStatus(e.target.value)}>
+                            <SearchSelect className="form-input" value={bulkStatus} onChange={e => setBulkStatus(e.target.value)}>
                                 {STATUS_OPTIONS.map(s => (
                                     <option key={s} value={s} className="capitalize">{s.replace(/_/g, ' ')}</option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </div>
                         <button onClick={saveBulk} disabled={!bulkDate || selectedEmps.length === 0} className="btn btn-primary">
                             Mark {selectedEmps.length > 0 ? `${selectedEmps.length} Selected` : 'Selected'}
@@ -248,7 +249,7 @@ export default function Attendance({ employees, attendance, month, filters = {},
             >
                 <div className="p-4 sm:p-6 space-y-4">
                     <FormField label="Status">
-                        <select
+                        <SearchSelect
                             className="form-input"
                             value={form.status}
                             onChange={e => setForm(f => ({ ...f, status: e.target.value }))}
@@ -256,7 +257,7 @@ export default function Attendance({ employees, attendance, month, filters = {},
                             {STATUS_OPTIONS.map(s => (
                                 <option key={s} value={s} className="capitalize">{s.replace(/_/g, ' ')}</option>
                             ))}
-                        </select>
+                        </SearchSelect>
                     </FormField>
                     {form.status === 'present' || form.status === 'half_day' ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

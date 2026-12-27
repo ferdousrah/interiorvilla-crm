@@ -7,6 +7,7 @@ import FormField from '@/Components/FormField';
 import Modal from '@/Components/Modal';
 import FilterBar from '@/Components/FilterBar';
 import Pagination from '@/Components/Pagination';
+import SearchSelect from '@/Components/SearchSelect';
 import { usePermissions } from '@/Hooks/usePermissions';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { PlusIcon, PencilIcon, TrashIcon, ArrowRightIcon, ArrowsRightLeftIcon } from '@heroicons/react/24/outline';
@@ -148,22 +149,22 @@ export default function FundTransfers({ transfers, accounts = [], filters = {} }
                     <div className="flex items-end gap-2">
                         <div className="flex-1">
                             <FormField label="From" error={form.errors.from_account_id} required>
-                                <select className="form-input" value={form.data.from_account_id}
+                                <SearchSelect className="form-input" value={form.data.from_account_id}
                                     onChange={e => form.setData('from_account_id', e.target.value)}>
                                     <option value="">Select account…</option>
                                     {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                         </div>
                         <button type="button" onClick={swap} title="Swap accounts"
                             className="btn px-2.5 mb-px"><ArrowsRightLeftIcon className="w-4 h-4" /></button>
                         <div className="flex-1">
                             <FormField label="To" error={form.errors.to_account_id} required>
-                                <select className="form-input" value={form.data.to_account_id}
+                                <SearchSelect className="form-input" value={form.data.to_account_id}
                                     onChange={e => form.setData('to_account_id', e.target.value)}>
                                     <option value="">Select account…</option>
                                     {accounts.filter(a => a.id !== form.data.from_account_id).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                         </div>
                     </div>

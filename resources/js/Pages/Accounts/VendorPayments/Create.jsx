@@ -4,6 +4,7 @@ import dayjs from 'dayjs';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { ShoppingCartIcon, WrenchScrewdriverIcon } from '@heroicons/react/24/outline';
 
@@ -78,10 +79,10 @@ export default function VendorPaymentCreate({
                         </p>
                     )}
                     <FormField label="Vendor" error={errors.vendor_id} required>
-                        <select className="form-input" value={data.vendor_id} onChange={e => setData('vendor_id', e.target.value)}>
+                        <SearchSelect className="form-input" value={data.vendor_id} onChange={e => setData('vendor_id', e.target.value)}>
                             <option value="">Select vendor…</option>
                             {vendors.map(v => <option key={v.id} value={v.id}>{v.name} ({v.code})</option>)}
-                        </select>
+                        </SearchSelect>
                     </FormField>
 
                     <div>
@@ -109,29 +110,29 @@ export default function VendorPaymentCreate({
                     {isPurchase ? (
                         <FormField label="Purchase" error={errors.po_id} required
                             hint={selectedPurchase?.project ? `Project: ${selectedPurchase.project} — the purchase already counts in its cost` : undefined}>
-                            <select className="form-input" value={data.po_id} onChange={e => pickPurchase(e.target.value)} disabled={!data.vendor_id}>
+                            <SearchSelect className="form-input" value={data.po_id} onChange={e => pickPurchase(e.target.value)} disabled={!data.vendor_id}>
                                 <option value="">{!data.vendor_id ? 'Select a vendor first' : vendorPurchases.length ? 'Select purchase…' : 'This vendor has no unpaid purchases'}</option>
                                 {vendorPurchases.map(p => (
                                     <option key={p.id} value={p.id}>
                                         {p.code} · {formatDate(p.date)}{p.project ? ` · ${p.project}` : ''} · due {formatBDT(p.due)}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <FormField label="Project" error={errors.project_id}
                                 hint="The payment is added to this project's cost">
-                                <select className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
                                     <option value="">— No project (office / general) —</option>
                                     {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Work type (cost head)" error={errors.cost_head_id} required>
-                                <select className="form-input" value={data.cost_head_id} onChange={e => setData('cost_head_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.cost_head_id} onChange={e => setData('cost_head_id', e.target.value)}>
                                     <option value="">Select…</option>
                                     {costHeads.map(h => <option key={h.id} value={h.id}>{h.code} — {h.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                         </div>
                     )}
@@ -146,15 +147,15 @@ export default function VendorPaymentCreate({
                             <input type="date" className="form-input" value={data.payment_date} onChange={e => setData('payment_date', e.target.value)} />
                         </FormField>
                         <FormField label="Payment Method" error={errors.payment_method} required>
-                            <select className="form-input" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
                                 {PAYMENT_METHODS.map(m => <option key={m} value={m} className="capitalize">{m.replace(/_/g, ' ')}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Paid From (Account)" error={errors.account_head_id} required>
-                            <select className="form-input" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
                                 <option value="">Select account…</option>
                                 {accountHeads.map(h => <option key={h.id} value={h.id}>{h.code} — {h.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Reference" error={errors.reference}>
                             <input className="form-input" value={data.reference} onChange={e => setData('reference', e.target.value)} placeholder="Cheque no / TxID" />

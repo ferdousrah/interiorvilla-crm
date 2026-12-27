@@ -3,6 +3,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FilterBar from '@/Components/FilterBar';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatDate } from '@/utils/formatters';
 
 export default function InventoryAdjustments({ items = [], warehouses = [], history = [], filters = {} }) {
@@ -34,7 +35,7 @@ export default function InventoryAdjustments({ items = [], warehouses = [], hist
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <FormField label="Item" error={errors.inventory_item_id} required>
-                            <select className="form-input" value={data.inventory_item_id}
+                            <SearchSelect className="form-input" value={data.inventory_item_id}
                                 onChange={e => setData('inventory_item_id', e.target.value)}>
                                 <option value="">Select Item…</option>
                                 {items.map(i => (
@@ -42,14 +43,14 @@ export default function InventoryAdjustments({ items = [], warehouses = [], hist
                                         {i.code ? `${i.code} — ` : ''}{i.name} ({i.unit})
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Warehouse" error={errors.warehouse_id} required>
-                            <select className="form-input" value={data.warehouse_id}
+                            <SearchSelect className="form-input" value={data.warehouse_id}
                                 onChange={e => setData('warehouse_id', e.target.value)}>
                                 <option value="">Select Warehouse…</option>
                                 {warehouses.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Physical Count" error={errors.physical_count} required>
                             <input type="number" min="0" step="0.01" className="form-input" value={data.physical_count}

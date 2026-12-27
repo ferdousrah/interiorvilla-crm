@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import SearchSelect from '@/Components/SearchSelect';
 
 /**
  * Filter row for list pages. Selects and dates apply as soon as they change;
@@ -49,11 +50,11 @@ export default function FilterBar({ routeName, routeParams, filters = {}, fields
                 }
                 if (f.type === 'select') {
                     return (
-                        <select key={f.name} className="form-input text-sm py-2 w-auto max-w-[14rem]" value={values[f.name]}
+                        <SearchSelect key={f.name} className="form-input text-sm py-2 w-auto min-w-[9rem] max-w-[14rem]" value={values[f.name]}
                             onChange={e => change(f.name, e.target.value, true)}>
                             <option value="">{f.placeholder ?? 'All'}</option>
                             {(f.options ?? []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-                        </select>
+                        </SearchSelect>
                     );
                 }
                 return (

@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 
 export default function RequisitionEdit({ requisition, projects, inventoryItems }) {
@@ -54,15 +55,15 @@ export default function RequisitionEdit({ requisition, projects, inventoryItems 
                         <h3 className="font-semibold text-gray-700 mb-4">Request Details</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <FormField label="Project (optional)" error={errors.project_id}>
-                                <select className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
                                     <option value="">No project</option>
                                     {projects.map(p => <option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Priority" error={errors.priority} required>
-                                <select className="form-input" value={data.priority} onChange={e => setData('priority', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.priority} onChange={e => setData('priority', e.target.value)}>
                                     {['low', 'normal', 'high', 'urgent'].map(p => <option key={p} value={p} className="capitalize">{p}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Required By" error={errors.required_by}>
                                 <input type="date" className="form-input" value={data.required_by} onChange={e => setData('required_by', e.target.value)} />
@@ -95,10 +96,10 @@ export default function RequisitionEdit({ requisition, projects, inventoryItems 
                                 {data.items.map((item, idx) => (
                                     <tr key={idx}>
                                         <td className="py-2 pr-3">
-                                            <select className="form-input text-xs" value={item.inventory_item_id} onChange={e => updateItem(idx, 'inventory_item_id', e.target.value)}>
+                                            <SearchSelect className="form-input text-xs" value={item.inventory_item_id} onChange={e => updateItem(idx, 'inventory_item_id', e.target.value)}>
                                                 <option value="">Manual</option>
                                                 {inventoryItems.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
-                                            </select>
+                                            </SearchSelect>
                                         </td>
                                         <td className="py-2 pr-3">
                                             <input className="form-input text-xs" value={item.description} onChange={e => updateItem(idx, 'description', e.target.value)} placeholder="Description" required />

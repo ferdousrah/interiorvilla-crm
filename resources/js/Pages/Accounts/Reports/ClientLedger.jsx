@@ -4,6 +4,7 @@ import PageHeader from '@/Components/PageHeader';
 import ReportActions from '@/Components/ReportActions';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import Badge from '@/Components/Badge';
+import SearchSelect from '@/Components/SearchSelect';
 import { useState } from 'react';
 
 export default function ClientLedger({ client, transactions = [], clients = [], filters = {} }) {
@@ -29,10 +30,10 @@ export default function ClientLedger({ client, transactions = [], clients = [], 
                 <form onSubmit={applyFilter} className="flex gap-3 mb-4 items-end flex-wrap print:hidden">
                     <div className="flex flex-col gap-1">
                         <label className="text-xs text-gray-500">Client</label>
-                        <select className="form-input text-sm" value={clientId} onChange={e => setClientId(e.target.value)}>
+                        <SearchSelect className="form-input text-sm" value={clientId} onChange={e => setClientId(e.target.value)}>
                             <option value="">Select Client…</option>
                             {(clients ?? []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                        </select>
+                        </SearchSelect>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="text-xs text-gray-500">From</label>

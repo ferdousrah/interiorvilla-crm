@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import {
     PlusIcon, TrashIcon, Bars3Icon, ChevronUpIcon, ChevronDownIcon,
 } from '@heroicons/react/24/outline';
@@ -150,18 +151,18 @@ export default function QuotationTemplateBuilder({ template, serviceCategories =
                                 placeholder="e.g. Corporate Office Fit-Out (Standard)" />
                         </FormField>
                         <FormField label="Service Category" error={errors.service_group} hint="Shown when matching in Quotation form">
-                            <select className="form-input" value={data.service_group} onChange={e => onGroupChange(e.target.value)}>
+                            <SearchSelect className="form-input" value={data.service_group} onChange={e => onGroupChange(e.target.value)}>
                                 <option value="">Any category</option>
                                 {groups.map(g => <option key={g} value={g}>{g}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Service Type" error={errors.service_type}>
-                            <select className="form-input" value={data.service_type}
+                            <SearchSelect className="form-input" value={data.service_type}
                                 onChange={e => setData('service_type', e.target.value)}
                                 disabled={!data.service_group}>
                                 <option value="">Any type</option>
                                 {serviceTypes.map(t => <option key={t} value={t}>{t}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
 
                         <div className="sm:col-span-2 lg:col-span-3">
@@ -249,12 +250,12 @@ export default function QuotationTemplateBuilder({ template, serviceCategories =
                                             </div>
                                             <div className="col-span-6 sm:col-span-2">
                                                 <label className="text-[10px] uppercase tracking-wide text-gray-400">Link Material (opt.)</label>
-                                                <select className="form-input text-xs"
+                                                <SearchSelect className="form-input text-xs"
                                                     value={item.material_id}
                                                     onChange={e => applyMaterial(sIdx, iIdx, e.target.value)}>
                                                     <option value="">— none —</option>
                                                     {materials.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-                                                </select>
+                                                </SearchSelect>
                                             </div>
                                             <div className="col-span-3 sm:col-span-1">
                                                 <label className="text-[10px] uppercase tracking-wide text-gray-400">Unit</label>

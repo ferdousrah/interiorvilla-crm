@@ -6,6 +6,7 @@ import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
 import Modal from '@/Components/Modal';
 import MaterialPicker from '@/Components/MaterialPicker';
+import SearchSelect from '@/Components/SearchSelect';
 import {
     PlusIcon, TrashIcon, PlusCircleIcon, DocumentDuplicateIcon, CheckCircleIcon,
     UserGroupIcon, ClipboardDocumentListIcon, CalculatorIcon, DocumentTextIcon,
@@ -256,35 +257,35 @@ export default function QuotationCreate({ clients, leads, projects, serviceCateg
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         <FormField label="Client (if already exists)" error={errors.client_id}>
-                            <select className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
                                 <option value="">— Not a client yet —</option>
                                 {clients.map(c => <option key={c.id} value={c.id}>{c.name} ({c.code})</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label={<span>Lead <span className="text-xs text-gray-400">(required if no client selected)</span></span>} error={errors.lead_id}>
-                            <select className="form-input" value={data.lead_id} onChange={e => setData('lead_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.lead_id} onChange={e => setData('lead_id', e.target.value)}>
                                 <option value="">— No lead —</option>
                                 {leads.map(l => <option key={l.id} value={l.id}>{l.name} · {l.phone}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Linked Project" error={errors.project_id}>
-                            <select className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
                                 <option value="">None</option>
                                 {projects.map(p => <option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
 
                         <FormField label="Service Category" error={errors.service_group}>
-                            <select className="form-input" value={data.service_group} onChange={e => onServiceGroupChange(e.target.value)}>
+                            <SearchSelect className="form-input" value={data.service_group} onChange={e => onServiceGroupChange(e.target.value)}>
                                 <option value="">Select category…</option>
                                 {serviceGroups.map(g => <option key={g} value={g}>{g}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Service Type" error={errors.service_type} hint="Auto-fills the subject when chosen">
-                            <select className="form-input" value={data.service_type} onChange={e => onServiceTypeChange(e.target.value)} disabled={!data.service_group}>
+                            <SearchSelect className="form-input" value={data.service_type} onChange={e => onServiceTypeChange(e.target.value)} disabled={!data.service_group}>
                                 <option value="">{data.service_group ? 'Select service…' : 'Pick a category first'}</option>
                                 {serviceTypes.map(t => <option key={t} value={t}>{t}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Subject / Title" error={errors.subject} required>
                             <input className="form-input" value={data.subject} onChange={e => setData('subject', e.target.value)}
@@ -530,11 +531,11 @@ export default function QuotationCreate({ clients, leads, projects, serviceCateg
                             {/* Discount */}
                             <div className="flex items-center gap-2">
                                 <span className="text-sm text-gray-700 font-medium w-28 flex-shrink-0">Discount</span>
-                                <select className="form-input text-xs py-1.5 w-24"
+                                <SearchSelect className="form-input text-xs py-1.5 w-24"
                                     value={data.discount_type} onChange={e => setData('discount_type', e.target.value)}>
                                     <option value="percentage">%</option>
                                     <option value="fixed">Fixed</option>
-                                </select>
+                                </SearchSelect>
                                 <input type="number" min="0" step="0.01" className="form-input text-sm py-1.5 w-24 text-right tabular-nums font-semibold"
                                     value={data.discount_value} onChange={e => setData('discount_value', e.target.value)} placeholder="0" />
                                 <span className="text-xs text-red-600 font-semibold ml-auto flex-shrink-0 tabular-nums">

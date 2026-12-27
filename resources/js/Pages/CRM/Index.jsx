@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { PlusIcon, PhoneIcon, CalendarIcon, XMarkIcon, MagnifyingGlassIcon, FunnelIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { formatDate, isPastDue } from '@/utils/formatters';
 
@@ -229,14 +230,14 @@ export default function CRMIndex({ leads, users, serviceCategories = {}, canAssi
                     <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 absolute left-2.5 top-2" />
                     <input type="search" placeholder="Search…" className="form-input pl-8 text-sm py-1.5 w-44" value={search} onChange={e => setSearch(e.target.value)} />
                 </div>
-                <select className="form-input text-sm py-1.5 w-36" value={filterSource} onChange={e => setFilterSource(e.target.value)}>
+                <SearchSelect className="form-input text-sm py-1.5 w-36" value={filterSource} onChange={e => setFilterSource(e.target.value)}>
                     <option value="">All Sources</option>
                     {SOURCES.map(s => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
-                </select>
-                <select className="form-input text-sm py-1.5 w-36" value={filterAssigned} onChange={e => setFilterAssigned(e.target.value)}>
+                </SearchSelect>
+                <SearchSelect className="form-input text-sm py-1.5 w-36" value={filterAssigned} onChange={e => setFilterAssigned(e.target.value)}>
                     <option value="">All Assignees</option>
                     {(users ?? []).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                </select>
+                </SearchSelect>
                 {hasFilters && (
                     <button onClick={() => { setSearch(''); setFilterSource(''); setFilterAssigned(''); }}
                         className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-500"><XMarkIcon className="w-3.5 h-3.5" /> Clear</button>
@@ -265,14 +266,14 @@ export default function CRMIndex({ leads, users, serviceCategories = {}, canAssi
                 {/* Collapsible filter panel */}
                 {showFilters && (
                     <div className="flex gap-2 animate-fade-in">
-                        <select className="form-input text-xs py-2 flex-1" value={filterSource} onChange={e => setFilterSource(e.target.value)}>
+                        <SearchSelect className="form-input text-xs py-2 flex-1" value={filterSource} onChange={e => setFilterSource(e.target.value)}>
                             <option value="">All Sources</option>
                             {SOURCES.map(s => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
-                        </select>
-                        <select className="form-input text-xs py-2 flex-1" value={filterAssigned} onChange={e => setFilterAssigned(e.target.value)}>
+                        </SearchSelect>
+                        <SearchSelect className="form-input text-xs py-2 flex-1" value={filterAssigned} onChange={e => setFilterAssigned(e.target.value)}>
                             <option value="">All Assignees</option>
                             {(users ?? []).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                        </select>
+                        </SearchSelect>
                     </div>
                 )}
             </div>
@@ -366,30 +367,30 @@ export default function CRMIndex({ leads, users, serviceCategories = {}, canAssi
                             <input type="email" className="form-input" value={data.email} onChange={e => setData('email', e.target.value)} />
                         </FormField>
                         <FormField label="Source" error={errors.source} required>
-                            <select className="form-input" value={data.source} onChange={e => setData('source', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.source} onChange={e => setData('source', e.target.value)}>
                                 {SOURCES.map(s => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Service Category" error={errors.service_group}>
-                            <select className="form-input" value={data.service_group} onChange={e => { setData('service_group', e.target.value); setData('service_type', ''); }}>
+                            <SearchSelect className="form-input" value={data.service_group} onChange={e => { setData('service_group', e.target.value); setData('service_type', ''); }}>
                                 <option value="">Select category…</option>
                                 {Object.keys(serviceCategories).map(g => <option key={g} value={g}>{g}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Service Type" error={errors.service_type}>
-                            <select className="form-input" value={data.service_type} onChange={e => setData('service_type', e.target.value)} disabled={!data.service_group}>
+                            <SearchSelect className="form-input" value={data.service_type} onChange={e => setData('service_type', e.target.value)} disabled={!data.service_group}>
                                 <option value="">{data.service_group ? 'Select service…' : 'Select category first'}</option>
                                 {serviceTypes.map(t => <option key={t} value={t}>{t}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Estimated Value (৳)" error={errors.estimated_value}>
                             <input type="number" className="form-input" value={data.estimated_value} onChange={e => setData('estimated_value', e.target.value)} />
                         </FormField>
                         {canAssign && (<FormField label="Assigned To" error={errors.assigned_to}>
-                            <select className="form-input" value={data.assigned_to} onChange={e => setData('assigned_to', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.assigned_to} onChange={e => setData('assigned_to', e.target.value)}>
                                 <option value="">Unassigned</option>
                                 {(users ?? []).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>)}
                         <FormField label="Follow-up Date" error={errors.follow_up_at}>
                             <input type="datetime-local" className="form-input" value={data.follow_up_at} onChange={e => setData('follow_up_at', e.target.value)} />
@@ -429,11 +430,11 @@ export default function CRMIndex({ leads, users, serviceCategories = {}, canAssi
                                 <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
                                     Site Engineer
                                 </label>
-                                <select className="form-input w-full" value={siteEngineerId}
+                                <SearchSelect className="form-input w-full" value={siteEngineerId}
                                     onChange={e => setSiteEngineerId(e.target.value)}>
                                     <option value="">— Unassigned —</option>
                                     {(users ?? []).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                                </select>
+                                </SearchSelect>
                                 <p className="text-[11px] text-gray-500 mt-1">Who will be responsible for execution on site.</p>
                             </div>
                         </div>

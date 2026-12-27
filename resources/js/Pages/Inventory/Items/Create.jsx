@@ -2,6 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 
 export default function InventoryItemCreate({ warehouses = [], categories = [] }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -32,10 +33,10 @@ export default function InventoryItemCreate({ warehouses = [], categories = [] }
                                     No categories. <Link href={route('inventory.categories.index')} className="underline font-medium">Add one</Link>.
                                 </div>
                             ) : (
-                                <select className="form-input" value={data.category_id} onChange={e => setData('category_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.category_id} onChange={e => setData('category_id', e.target.value)}>
                                     <option value="">— none —</option>
                                     {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             )}
                         </FormField>
                         <FormField label="Unit" error={errors.unit} required>
@@ -52,10 +53,10 @@ export default function InventoryItemCreate({ warehouses = [], categories = [] }
                             <input type="number" className="form-input" value={data.initial_stock} onChange={e => setData('initial_stock', e.target.value)} />
                         </FormField>
                         <FormField label="Warehouse" error={errors.warehouse_id}>
-                            <select className="form-input" value={data.warehouse_id} onChange={e => setData('warehouse_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.warehouse_id} onChange={e => setData('warehouse_id', e.target.value)}>
                                 <option value="">-- Select --</option>
                                 {(warehouses ?? []).map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                     </div>
                     <FormField label="Description" error={errors.description}>

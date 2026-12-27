@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { PlusIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
@@ -38,9 +39,9 @@ export default function Expenses({ expenses, accountHeads, projects }) {
                                 <input className="form-input text-sm" value={data.description} onChange={e => setData('description', e.target.value)} />
                             </FormField>
                             <FormField label="Category" error={errors.category}>
-                                <select className="form-input text-sm" value={data.category} onChange={e => setData('category', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.category} onChange={e => setData('category', e.target.value)}>
                                     {CATEGORIES.map(c => <option key={c} value={c}>{c.replace('_', ' ')}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Amount (৳)" error={errors.amount} required>
                                 <input type="number" className="form-input text-sm" value={data.amount} onChange={e => setData('amount', e.target.value)} />
@@ -49,21 +50,21 @@ export default function Expenses({ expenses, accountHeads, projects }) {
                                 <input type="date" className="form-input text-sm" value={data.expense_date} onChange={e => setData('expense_date', e.target.value)} />
                             </FormField>
                             <FormField label="Account Head" error={errors.account_head_id}>
-                                <select className="form-input text-sm" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
                                     <option value="">-- Auto --</option>
                                     {(accountHeads ?? []).map(h => <option key={h.id} value={h.id}>{h.code} - {h.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Project" error={errors.project_id}>
-                                <select className="form-input text-sm" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
                                     <option value="">-- No Project --</option>
                                     {(projects ?? []).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Payment Method" error={errors.payment_method}>
-                                <select className="form-input text-sm" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
                                     {['cash','bank_transfer','cheque','mobile_banking'].map(m => <option key={m} value={m}>{m.replace('_', ' ')}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                         </div>
                         <div className="flex gap-2">

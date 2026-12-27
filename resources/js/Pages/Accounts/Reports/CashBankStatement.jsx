@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import ReportActions from '@/Components/ReportActions';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { useState } from 'react';
 
@@ -25,10 +26,10 @@ export default function CashBankStatement({ transactions = [], accountHeads = []
                 <form onSubmit={applyFilter} className="flex gap-3 mb-4 items-end flex-wrap print:hidden">
                     <div className="flex flex-col gap-1">
                         <label className="text-xs text-gray-500">Account</label>
-                        <select className="form-input text-sm" value={accountId} onChange={e => setAccountId(e.target.value)}>
+                        <SearchSelect className="form-input text-sm" value={accountId} onChange={e => setAccountId(e.target.value)}>
                             <option value="">All Cash/Bank</option>
                             {(accountHeads ?? []).map(h => <option key={h.id} value={h.id}>{h.code} - {h.name}</option>)}
-                        </select>
+                        </SearchSelect>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="text-xs text-gray-500">From</label>

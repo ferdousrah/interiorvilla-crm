@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { PlusIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
@@ -31,12 +32,12 @@ export default function VendorPayments({ payments, purchaseOrders }) {
                     <form onSubmit={submit} className="card p-4 mb-4 space-y-3">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <FormField label="Purchase Order" error={errors.purchase_order_id} required>
-                                <select className="form-input text-sm" value={data.purchase_order_id} onChange={e => setData('purchase_order_id', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.purchase_order_id} onChange={e => setData('purchase_order_id', e.target.value)}>
                                     <option value="">Select PO…</option>
                                     {(purchaseOrders ?? []).map(po => (
                                         <option key={po.id} value={po.id}>{po.code} — {po.vendor?.name} ({formatBDT(po.grand_total)})</option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Amount (৳)" error={errors.amount} required>
                                 <input type="number" className="form-input text-sm" value={data.amount} onChange={e => setData('amount', e.target.value)} />
@@ -45,9 +46,9 @@ export default function VendorPayments({ payments, purchaseOrders }) {
                                 <input type="date" className="form-input text-sm" value={data.payment_date} onChange={e => setData('payment_date', e.target.value)} />
                             </FormField>
                             <FormField label="Method" error={errors.payment_method}>
-                                <select className="form-input text-sm" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
                                     {['cash','bank_transfer','cheque','mobile_banking'].map(m => <option key={m} value={m}>{m.replace('_', ' ')}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Reference" error={errors.reference}>
                                 <input className="form-input text-sm" value={data.reference} onChange={e => setData('reference', e.target.value)} />

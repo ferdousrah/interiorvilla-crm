@@ -2,6 +2,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 
 export default function InvoiceCreate({ clients, leads = [], projects, approvedQuotations = [], incomeSources = [], prefill = {} }) {
@@ -77,7 +78,7 @@ export default function InvoiceCreate({ clients, leads = [], projects, approvedQ
                 ) : approvedQuotations.length > 0 && (
                     <div className="card p-4 mb-4">
                         <FormField label="Pre-fill from approved Quotation" hint="Optional — pulls client, line items, VAT % and discount from the selected quotation.">
-                            <select className="form-input text-sm" defaultValue=""
+                            <SearchSelect className="form-input text-sm" defaultValue=""
                                 onChange={e => {
                                     if (e.target.value) {
                                         router.get(route('accounts.invoices.create'), { quotation_id: e.target.value }, { replace: true });
@@ -89,7 +90,7 @@ export default function InvoiceCreate({ clients, leads = [], projects, approvedQ
                                         {q.display_code || q.code} — {q.party} — {q.subject?.slice(0, 60)}
                                     </option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                     </div>
                 )}
@@ -102,22 +103,22 @@ export default function InvoiceCreate({ clients, leads = [], projects, approvedQ
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             <FormField label="Client" error={errors.client_id}>
-                                <select className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
                                     <option value="">— none —</option>
                                     {(clients ?? []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Lead (prospect)" error={errors.lead_id} hint={data.client_id ? 'Optional extra context' : 'Required if no client selected'}>
-                                <select className="form-input" value={data.lead_id} onChange={e => onLeadChange(e.target.value)}>
+                                <SearchSelect className="form-input" value={data.lead_id} onChange={e => onLeadChange(e.target.value)}>
                                     <option value="">— none —</option>
                                     {leads.map(l => <option key={l.id} value={l.id}>{l.name}{l.phone ? ` — ${l.phone}` : ''}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Project" error={errors.project_id}>
-                                <select className="form-input" value={data.project_id} onChange={e => onProjectChange(e.target.value)}>
+                                <SearchSelect className="form-input" value={data.project_id} onChange={e => onProjectChange(e.target.value)}>
                                     <option value="">— none —</option>
                                     {(projects ?? []).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Invoice Date" error={errors.invoice_date} required>
                                 <input type="date" className="form-input" value={data.invoice_date} onChange={e => setData('invoice_date', e.target.value)} />

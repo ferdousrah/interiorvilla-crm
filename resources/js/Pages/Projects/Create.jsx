@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 
 export default function ProjectCreate({ clients, engineers = [] }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -26,26 +27,26 @@ export default function ProjectCreate({ clients, engineers = [] }) {
                     </FormField>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <FormField label="Client" error={errors.client_id}>
-                            <select className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
                                 <option value="">-- No Client --</option>
                                 {(clients ?? []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Status" error={errors.status}>
-                            <select className="form-input" value={data.status} onChange={e => setData('status', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.status} onChange={e => setData('status', e.target.value)}>
                                 {['planning','in_progress','on_hold','completed','cancelled'].map(s => (
                                     <option key={s} value={s}>{s.replace('_', ' ')}</option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Contract Value (BDT)" error={errors.contract_value}>
                             <input type="number" className="form-input" value={data.contract_value} onChange={e => setData('contract_value', e.target.value)} />
                         </FormField>
                         <FormField label="Site Engineer" error={errors.site_engineer_id} hint={engineers.length === 0 ? 'Assign the "site_engineer" role to a user under Settings → Users.' : 'Users with the Site Engineer role'}>
-                            <select className="form-input" value={data.site_engineer_id} onChange={e => setData('site_engineer_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.site_engineer_id} onChange={e => setData('site_engineer_id', e.target.value)}>
                                 <option value="">— none —</option>
                                 {engineers.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Start Date" error={errors.start_date}>
                             <input type="date" className="form-input" value={data.start_date} onChange={e => setData('start_date', e.target.value)} />

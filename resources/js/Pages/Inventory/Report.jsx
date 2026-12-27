@@ -1,6 +1,7 @@
 import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatDate } from '@/utils/formatters';
 import { useState } from 'react';
 import { FolderOpenIcon, ArchiveBoxIcon } from '@heroicons/react/24/outline';
@@ -75,7 +76,7 @@ export default function InventoryReport({ groups = [], items = [], projects = []
                 <form onSubmit={applyFilter} className="card p-4 flex gap-3 flex-wrap items-end">
                     <div className="flex flex-col gap-1 min-w-[200px]">
                         <label className="text-xs font-semibold text-gray-500 uppercase">Project</label>
-                        <select className="form-input text-sm"
+                        <SearchSelect className="form-input text-sm"
                             value={form.project_id}
                             onChange={e => setForm(f => ({ ...f, project_id: e.target.value }))}>
                             <option value="">All Projects</option>
@@ -83,16 +84,16 @@ export default function InventoryReport({ groups = [], items = [], projects = []
                             {projects.map(p => (
                                 <option key={p.id} value={p.id}>{p.code ? `${p.code} — ` : ''}{p.name}</option>
                             ))}
-                        </select>
+                        </SearchSelect>
                     </div>
                     <div className="flex flex-col gap-1 min-w-[200px]">
                         <label className="text-xs font-semibold text-gray-500 uppercase">Item</label>
-                        <select className="form-input text-sm"
+                        <SearchSelect className="form-input text-sm"
                             value={form.inventory_item_id}
                             onChange={e => setForm(f => ({ ...f, inventory_item_id: e.target.value }))}>
                             <option value="">All Items</option>
                             {items.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
-                        </select>
+                        </SearchSelect>
                     </div>
                     <div className="flex flex-col gap-1">
                         <label className="text-xs font-semibold text-gray-500 uppercase">From</label>

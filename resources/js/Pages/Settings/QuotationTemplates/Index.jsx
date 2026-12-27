@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import SearchSelect from '@/Components/SearchSelect';
 import {
     PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon,
     DocumentDuplicateIcon,
@@ -47,12 +48,12 @@ export default function QuotationTemplatesIndex({ templates = [], serviceCategor
                             value={ui.search}
                             onChange={e => setUi(s => ({ ...s, search: e.target.value }))} />
                     </div>
-                    <select className="form-input text-sm min-w-[180px]"
+                    <SearchSelect className="form-input text-sm min-w-[180px]"
                         value={ui.service_group}
                         onChange={e => { const v = e.target.value; setUi(s => ({ ...s, service_group: v })); router.get(route('settings.quotation-templates.index'), { ...ui, service_group: v }, { preserveState: true, replace: true }); }}>
                         <option value="">All Categories</option>
                         {groups.map(g => <option key={g} value={g}>{g}</option>)}
-                    </select>
+                    </SearchSelect>
                     <button type="submit" className="btn text-sm">Search</button>
                 </form>
 

@@ -6,6 +6,7 @@ import { formatBDT, formatDate } from '@/utils/formatters';
 import Modal from '@/Components/Modal';
 import FilterBar from '@/Components/FilterBar';
 import Pagination from '@/Components/Pagination';
+import SearchSelect from '@/Components/SearchSelect';
 import { usePermissions } from '@/Hooks/usePermissions';
 import { PlusIcon, PencilIcon, TrashIcon, BanknotesIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
@@ -107,14 +108,14 @@ export default function Receipts({ receipts, invoices = [], depositAccounts = []
                         )}
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <FormField label="Invoice" error={errors.invoice_id} required>
-                                <select className="form-input text-sm" value={data.invoice_id} onChange={e => pickInvoice(e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.invoice_id} onChange={e => pickInvoice(e.target.value)}>
                                     <option value="">Select Invoice…</option>
                                     {invoices.map(i => (
                                         <option key={i.id} value={i.id}>
                                             {i.code} — {i.client?.name ?? '—'} (Due: {Number(i.balance_due).toLocaleString('en-IN')}৳)
                                         </option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Amount (৳)" error={errors.amount} required>
                                 <input type="number" step="0.01" className="form-input text-sm" value={data.amount}
@@ -130,19 +131,19 @@ export default function Receipts({ receipts, invoices = [], depositAccounts = []
                                 <input type="date" className="form-input text-sm" value={data.receipt_date} onChange={e => setData('receipt_date', e.target.value)} />
                             </FormField>
                             <FormField label="Payment Method" error={errors.payment_method} required>
-                                <select className="form-input text-sm" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
                                     {['cash','bank_transfer','cheque','bkash','nagad','rocket','other'].map(m => (
                                         <option key={m} value={m} className="capitalize">{m.replace('_', ' ')}</option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Deposit Account" error={errors.account_head_id} required>
-                                <select className="form-input text-sm" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
                                     <option value="">Select account…</option>
                                     {depositAccounts.map(a => (
                                         <option key={a.id} value={a.id}>{a.code} — {a.name}</option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                                 <p className="text-[10px] text-gray-500 mt-1">Where the money was received (Cash, Bank, bKash, etc.)</p>
                             </FormField>
                             <FormField label="Reference" error={errors.reference}>
@@ -247,19 +248,19 @@ export default function Receipts({ receipts, invoices = [], depositAccounts = []
                                     onChange={e => editForm.setData('receipt_date', e.target.value)} />
                             </FormField>
                             <FormField label="Payment Method" error={editForm.errors.payment_method} required>
-                                <select className="form-input" value={editForm.data.payment_method}
+                                <SearchSelect className="form-input" value={editForm.data.payment_method}
                                     onChange={e => editForm.setData('payment_method', e.target.value)}>
                                     {PAYMENT_METHODS.map(m => (
                                         <option key={m} value={m} className="capitalize">{m.replace('_', ' ')}</option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Deposit Account" error={editForm.errors.account_head_id} required>
-                                <select className="form-input" value={editForm.data.account_head_id}
+                                <SearchSelect className="form-input" value={editForm.data.account_head_id}
                                     onChange={e => editForm.setData('account_head_id', e.target.value)}>
                                     <option value="">Select account…</option>
                                     {editAccounts.map(a => <option key={a.id} value={a.id}>{a.code} — {a.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                         </div>
                         <FormField label="Reference" error={editForm.errors.reference}>

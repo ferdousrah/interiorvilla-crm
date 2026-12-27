@@ -2,6 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { PlusIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
@@ -33,12 +34,12 @@ export default function Receipts({ receipts, invoices }) {
                     <form onSubmit={submit} className="card p-4 mb-4 space-y-3">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <FormField label="Invoice" error={errors.invoice_id} required>
-                                <select className="form-input text-sm" value={data.invoice_id} onChange={e => setData('invoice_id', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.invoice_id} onChange={e => setData('invoice_id', e.target.value)}>
                                     <option value="">Select Invoice…</option>
                                     {(invoices ?? []).filter(i => i.balance_due > 0).map(i => (
                                         <option key={i.id} value={i.id}>{i.code} — {i.client?.name} (Due: {Number(i.balance_due).toLocaleString('en-IN')}৳</option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Amount (৳)" error={errors.amount} required>
                                 <input type="number" className="form-input text-sm" value={data.amount}
@@ -49,9 +50,9 @@ export default function Receipts({ receipts, invoices }) {
                                 <input type="date" className="form-input text-sm" value={data.payment_date} onChange={e => setData('payment_date', e.target.value)} />
                             </FormField>
                             <FormField label="Method" error={errors.payment_method}>
-                                <select className="form-input text-sm" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
                                     {['cash','bank_transfer','cheque','mobile_banking'].map(m => <option key={m} value={m}>{m.replace('_', ' ')}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Reference" error={errors.reference}>
                                 <input className="form-input text-sm" value={data.reference} onChange={e => setData('reference', e.target.value)} />

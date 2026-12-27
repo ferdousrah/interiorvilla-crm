@@ -5,6 +5,7 @@ import PageHeader from '@/Components/PageHeader';
 import FilterBar from '@/Components/FilterBar';
 import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import {
     PlusIcon, ClockIcon, CheckCircleIcon, XCircleIcon,
@@ -203,10 +204,10 @@ export default function MyExpensesIndex({
                     </p>
 
                     <FormField label="Project" required error={form.errors.project_id} hint="Only projects you're assigned to">
-                        <select className="form-input" value={form.data.project_id} onChange={e => form.setData('project_id', e.target.value)}>
+                        <SearchSelect className="form-input" value={form.data.project_id} onChange={e => form.setData('project_id', e.target.value)}>
                             <option value="">Select project…</option>
                             {myProjects.map(p => <option key={p.id} value={p.id}>{p.code ? `${p.code} — ` : ''}{p.name}</option>)}
-                        </select>
+                        </SearchSelect>
                     </FormField>
 
                     <FormField label="Description" required error={form.errors.description}>
@@ -228,18 +229,18 @@ export default function MyExpensesIndex({
 
                     <div className="grid grid-cols-2 gap-4">
                         <FormField label="Category" error={form.errors.expense_category_id}>
-                            <select className="form-input" value={form.data.expense_category_id}
+                            <SearchSelect className="form-input" value={form.data.expense_category_id}
                                 onChange={e => form.setData('expense_category_id', e.target.value)}>
                                 <option value="">— none —</option>
                                 {expenseCategories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Expense Head" required error={form.errors.account_head_id} hint="Chart-of-accounts classification">
-                            <select className="form-input" value={form.data.account_head_id}
+                            <SearchSelect className="form-input" value={form.data.account_head_id}
                                 onChange={e => form.setData('account_head_id', e.target.value)}>
                                 <option value="">Select…</option>
                                 {expenseHeads.map(h => <option key={h.id} value={h.id}>{h.code} — {h.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                     </div>
 

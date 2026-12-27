@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 
 const DEPARTMENTS = ['design', 'execution', 'procurement', 'accounts', 'hr', 'it', 'sales', 'administration'];
 
@@ -39,9 +40,9 @@ export default function EmployeeCreate() {
                             <input className="form-input" value={data.nid} onChange={e => setData('nid', e.target.value)} />
                         </FormField>
                         <FormField label="Department" error={errors.department} required>
-                            <select className="form-input" value={data.department} onChange={e => setData('department', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.department} onChange={e => setData('department', e.target.value)}>
                                 {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Designation" error={errors.designation} required>
                             <input className="form-input" value={data.designation} onChange={e => setData('designation', e.target.value)} />

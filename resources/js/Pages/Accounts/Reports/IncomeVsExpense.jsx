@@ -3,6 +3,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import ReportActions from '@/Components/ReportActions';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT } from '@/utils/formatters';
 
 // Validated as a colourblind-safe pair on a white surface.
@@ -50,10 +51,10 @@ export default function IncomeVsExpense({ year, years = [], months = [], totals 
                 <div className="flex items-end gap-3 print:hidden">
                     <div className="flex flex-col gap-1">
                         <label className="text-xs text-gray-500">Year</label>
-                        <select className="form-input text-sm" value={year}
+                        <SearchSelect className="form-input text-sm" value={year}
                             onChange={e => router.get(route('accounts.reports.income-vs-expense'), { year: e.target.value }, { preserveState: true, replace: true })}>
                             {years.map(y => <option key={y} value={y}>{y}</option>)}
-                        </select>
+                        </SearchSelect>
                     </div>
                 </div>
 

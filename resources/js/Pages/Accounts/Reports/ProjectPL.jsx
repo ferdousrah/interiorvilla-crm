@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import ReportActions from '@/Components/ReportActions';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT } from '@/utils/formatters';
 import { useState } from 'react';
 
@@ -23,10 +24,10 @@ export default function ProjectPL({ project, revenue = [], expenses = [], profit
                 <form onSubmit={applyFilter} className="flex gap-3 mb-4 items-end print:hidden">
                     <div className="flex flex-col gap-1">
                         <label className="text-xs text-gray-500">Project</label>
-                        <select className="form-input text-sm" value={projectId} onChange={e => setProjectId(e.target.value)}>
+                        <SearchSelect className="form-input text-sm" value={projectId} onChange={e => setProjectId(e.target.value)}>
                             <option value="">Select Project…</option>
                             {(projects ?? []).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                        </select>
+                        </SearchSelect>
                     </div>
                     <button type="submit" className="btn btn-primary text-sm">Generate</button>
                 </form>

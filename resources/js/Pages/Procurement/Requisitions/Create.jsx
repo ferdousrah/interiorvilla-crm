@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 
 function blankItem() {
@@ -63,15 +64,15 @@ export default function RequisitionCreate({ projects = [], inventoryItems = [] }
                     <div className="card p-6">
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <FormField label="Project" error={errors.project_id}>
-                                <select className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
                                     <option value="">— No Project —</option>
                                     {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Priority" error={errors.priority} required>
-                                <select className="form-input" value={data.priority} onChange={e => setData('priority', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.priority} onChange={e => setData('priority', e.target.value)}>
                                     {PRIORITIES.map(p => <option key={p} value={p} className="capitalize">{p}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Required By" error={errors.required_by}>
                                 <input type="date" className="form-input" value={data.required_by} onChange={e => setData('required_by', e.target.value)} />
@@ -104,7 +105,7 @@ export default function RequisitionCreate({ projects = [], inventoryItems = [] }
                                 {data.items.map((item, i) => (
                                     <tr key={i} className="align-top">
                                         <td className="px-2 py-1.5">
-                                            <select className="form-input text-sm w-full"
+                                            <SearchSelect className="form-input text-sm w-full"
                                                 value={item.inventory_item_id}
                                                 onChange={e => pickInventoryItem(i, e.target.value)}>
                                                 <option value="">— Select / Custom —</option>
@@ -113,7 +114,7 @@ export default function RequisitionCreate({ projects = [], inventoryItems = [] }
                                                         {inv.code ? `${inv.code} — ` : ''}{inv.name}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </SearchSelect>
                                             {errors[`items.${i}.inventory_item_id`] && (
                                                 <p className="text-[10px] text-red-600 mt-0.5">{errors[`items.${i}.inventory_item_id`]}</p>
                                             )}

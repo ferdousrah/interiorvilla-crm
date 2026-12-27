@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 
 export default function InvoiceEdit({ invoice, clients = [], leads = [], projects = [], incomeSources = [] }) {
@@ -75,22 +76,22 @@ export default function InvoiceEdit({ invoice, clients = [], leads = [], project
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             <FormField label="Client" error={errors.client_id}>
-                                <select className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
                                     <option value="">— none —</option>
                                     {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Lead (prospect)" error={errors.lead_id}>
-                                <select className="form-input" value={data.lead_id} onChange={e => setData('lead_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.lead_id} onChange={e => setData('lead_id', e.target.value)}>
                                     <option value="">— none —</option>
                                     {leads.map(l => <option key={l.id} value={l.id}>{l.name}{l.phone ? ` — ${l.phone}` : ''}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Project" error={errors.project_id}>
-                                <select className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
                                     <option value="">— none —</option>
                                     {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Invoice Date" error={errors.invoice_date} required>
                                 <input type="date" className="form-input" value={data.invoice_date} onChange={e => setData('invoice_date', e.target.value)} />
@@ -100,12 +101,12 @@ export default function InvoiceEdit({ invoice, clients = [], leads = [], project
                             </FormField>
                             <FormField label="Status" error={errors.status} required
                                 hint={parseFloat(invoice.paid_amount ?? 0) > 0 ? 'Set automatically from payments' : undefined}>
-                                <select className="form-input" value={data.status} onChange={e => setData('status', e.target.value)}
+                                <SearchSelect className="form-input" value={data.status} onChange={e => setData('status', e.target.value)}
                                     disabled={parseFloat(invoice.paid_amount ?? 0) > 0}>
                                     <option value="draft">Draft</option>
                                     <option value="sent">Sent</option>
                                     <option value="cancelled">Cancelled</option>
-                                </select>
+                                </SearchSelect>
                             </FormField>
                         </div>
 

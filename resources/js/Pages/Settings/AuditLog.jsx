@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import SearchSelect from '@/Components/SearchSelect';
 import { MagnifyingGlassIcon, ChevronDownIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
 const ACTION_COLORS = {
@@ -114,7 +115,7 @@ export default function AuditLogPage({ logs, filters }) {
                         <input type="search" placeholder="Search user, action, record…" className="form-input pl-8 text-sm py-2 w-64"
                             value={search} onChange={e => setSearch(e.target.value)} />
                     </div>
-                    <select className="form-input text-sm py-2" value={action}
+                    <SearchSelect className="form-input text-sm py-2" value={action}
                         onChange={e => { setAction(e.target.value); applyFilters({ action: e.target.value }); }}>
                         <option value="">All Actions</option>
                         <option value="created">Created</option>
@@ -122,7 +123,7 @@ export default function AuditLogPage({ logs, filters }) {
                         <option value="deleted">Deleted</option>
                         <option value="login">Login</option>
                         <option value="logout">Logout</option>
-                    </select>
+                    </SearchSelect>
                     <button type="submit" className="btn btn-secondary text-sm">Search</button>
                     {(search || action) && (
                         <button type="button" onClick={() => { setSearch(''); setAction(''); router.get(route('settings.audit-log'), {}, { replace: true }); }}

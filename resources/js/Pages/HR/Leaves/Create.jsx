@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 
 export default function LeaveCreate({ isManager, leaveTypes, employees, myEmployee }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -35,7 +36,7 @@ export default function LeaveCreate({ isManager, leaveTypes, employees, myEmploy
                 <form onSubmit={submit} className="card p-6 space-y-4">
                     {isManager && (
                         <FormField label="Employee" error={errors.employee_id} required>
-                            <select
+                            <SearchSelect
                                 className="form-input"
                                 value={data.employee_id}
                                 onChange={e => setData('employee_id', e.target.value)}
@@ -44,12 +45,12 @@ export default function LeaveCreate({ isManager, leaveTypes, employees, myEmploy
                                 {employees.map(e => (
                                     <option key={e.id} value={e.id}>{e.name} ({e.code})</option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                     )}
 
                     <FormField label="Leave Type" error={errors.leave_type_id} required>
-                        <select
+                        <SearchSelect
                             className="form-input"
                             value={data.leave_type_id}
                             onChange={e => setData('leave_type_id', e.target.value)}
@@ -61,7 +62,7 @@ export default function LeaveCreate({ isManager, leaveTypes, employees, myEmploy
                                     {lt.is_paid ? '' : ' - Unpaid'}
                                 </option>
                             ))}
-                        </select>
+                        </SearchSelect>
                     </FormField>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

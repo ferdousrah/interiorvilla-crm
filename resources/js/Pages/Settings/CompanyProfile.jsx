@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import {
     PlusIcon, PencilIcon, TrashIcon, ArrowDownTrayIcon,
     StarIcon, XMarkIcon, PhotoIcon, ChevronDownIcon,
@@ -451,10 +452,10 @@ export default function CompanyProfile({ content, stats, services, projects, ceo
                                 onChange={e => setProjectData(d => ({ ...d, title: e.target.value }))} />
                         </FormField>
                         <FormField label="Type" required error={projectErrors.type}>
-                            <select className="form-input" value={projectData.type}
+                            <SearchSelect className="form-input" value={projectData.type}
                                 onChange={e => setProjectData(d => ({ ...d, type: e.target.value }))}>
                                 {PROJECT_TYPES.map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Location" error={projectErrors.location}>
                             <input type="text" placeholder="Bashundhara R/A, Dhaka" className="form-input" value={projectData.location}

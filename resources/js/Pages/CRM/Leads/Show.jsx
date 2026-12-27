@@ -5,6 +5,7 @@ import PageHeader from '@/Components/PageHeader';
 import Badge from '@/Components/Badge';
 import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatDate, formatDateTime, isPastDue } from '@/utils/formatters';
 import {
     PencilIcon, ArrowRightIcon, PhoneIcon, EnvelopeIcon,
@@ -333,11 +334,11 @@ export default function LeadShow({ lead, users = [], accountHeads = [], incomeSo
                             <form onSubmit={submitActivity} className="mb-5 bg-gray-50 rounded-lg p-4 space-y-3 border border-gray-200">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <FormField label="Activity Type" error={errors.type} required>
-                                        <select className="form-input text-sm" value={data.type} onChange={e => setData('type', e.target.value)}>
+                                        <SearchSelect className="form-input text-sm" value={data.type} onChange={e => setData('type', e.target.value)}>
                                             {ACTIVITY_TYPES.map(t => (
                                                 <option key={t} value={t}>{ACTIVITY_ICONS[t]} {t.replace(/_/g, ' ')}</option>
                                             ))}
-                                        </select>
+                                        </SearchSelect>
                                     </FormField>
                                     <FormField label="Date & Time" error={errors.performed_at} required>
                                         <input type="datetime-local" className="form-input text-sm" value={data.performed_at} onChange={e => setData('performed_at', e.target.value)} />
@@ -450,7 +451,7 @@ export default function LeadShow({ lead, users = [], accountHeads = [], incomeSo
 
                     <div className="grid grid-cols-2 gap-4">
                         <FormField label="Payment Method" required error={paidServiceForm.errors.payment_method}>
-                            <select className="form-input"
+                            <SearchSelect className="form-input"
                                 value={paidServiceForm.data.payment_method}
                                 onChange={e => paidServiceForm.setData('payment_method', e.target.value)}>
                                 <option value="cash">Cash</option>
@@ -460,17 +461,17 @@ export default function LeadShow({ lead, users = [], accountHeads = [], incomeSo
                                 <option value="bank_transfer">Bank Transfer</option>
                                 <option value="cheque">Cheque</option>
                                 <option value="other">Other</option>
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Deposit Account" required error={paidServiceForm.errors.account_head_id} hint="Where the money was received">
-                            <select className="form-input"
+                            <SearchSelect className="form-input"
                                 value={paidServiceForm.data.account_head_id}
                                 onChange={e => paidServiceForm.setData('account_head_id', e.target.value)}>
                                 <option value="">Select account…</option>
                                 {accountHeads.map(a => (
                                     <option key={a.id} value={a.id}>{a.code} — {a.name}</option>
                                 ))}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                     </div>
 

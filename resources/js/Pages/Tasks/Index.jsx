@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatDate, isPastDue } from '@/utils/formatters';
 import { PlusIcon, TrashIcon, CalendarIcon, FolderIcon } from '@heroicons/react/24/outline';
 
@@ -233,27 +234,27 @@ export default function TasksIndex(props) {
                     </FormField>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <FormField label="Status" error={form.errors.status} required>
-                            <select className="form-input" value={form.data.status} onChange={e => form.setData('status', e.target.value)}>
+                            <SearchSelect className="form-input" value={form.data.status} onChange={e => form.setData('status', e.target.value)}>
                                 {STATUSES.map(s => <option key={s} value={s}>{STATUS_CFG[s].label}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Priority" error={form.errors.priority} required>
-                            <select className="form-input" value={form.data.priority} onChange={e => form.setData('priority', e.target.value)}>
+                            <SearchSelect className="form-input" value={form.data.priority} onChange={e => form.setData('priority', e.target.value)}>
                                 {PRIORITIES.map(p => <option key={p} value={p} className="capitalize">{p}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Project" error={form.errors.project_id}>
-                            <select className="form-input" value={form.data.project_id} onChange={e => form.setData('project_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={form.data.project_id} onChange={e => form.setData('project_id', e.target.value)}>
                                 <option value="">— Personal task —</option>
                                 {projects.map(p => <option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         {canAssign && (
                             <FormField label="Assign To" error={form.errors.assigned_to}>
-                                <select className="form-input" value={form.data.assigned_to} onChange={e => form.setData('assigned_to', e.target.value)}>
+                                <SearchSelect className="form-input" value={form.data.assigned_to} onChange={e => form.setData('assigned_to', e.target.value)}>
                                     <option value="">Unassigned</option>
                                     {users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                         )}
                         <FormField label="Start Date" error={form.errors.start_date}>

@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { PlusIcon, TrashIcon, BuildingStorefrontIcon, MapPinIcon } from '@heroicons/react/24/outline';
 
 const PAYMENT_METHODS = [
@@ -92,10 +93,10 @@ export default function PurchaseCreate({ vendors = [], projects = [], warehouses
                     <div className="card p-6 space-y-5">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             <FormField label="Vendor" error={errors.vendor_id} required>
-                                <select className="form-input" value={data.vendor_id} onChange={e => setData('vendor_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.vendor_id} onChange={e => setData('vendor_id', e.target.value)}>
                                     <option value="">Select vendor…</option>
                                     {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Purchase Date" error={errors.order_date} required>
                                 <input type="date" className="form-input" value={data.order_date} onChange={e => setData('order_date', e.target.value)} />
@@ -127,17 +128,17 @@ export default function PurchaseCreate({ vendors = [], projects = [], warehouses
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             <FormField label="Project" error={errors.project_id} required={!isStock}
                                 hint={isStock ? 'Optional — tag if bought for a specific project' : undefined}>
-                                <select className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
                                     <option value="">{isStock ? '— No project —' : 'Select project…'}</option>
                                     {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             {isStock && (
                                 <FormField label="Warehouse" error={errors.warehouse_id} required>
-                                    <select className="form-input" value={data.warehouse_id} onChange={e => setData('warehouse_id', e.target.value)}>
+                                    <SearchSelect className="form-input" value={data.warehouse_id} onChange={e => setData('warehouse_id', e.target.value)}>
                                         <option value="">Select warehouse…</option>
                                         {warehouses.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
-                                    </select>
+                                    </SearchSelect>
                                 </FormField>
                             )}
                         </div>
@@ -171,13 +172,13 @@ export default function PurchaseCreate({ vendors = [], projects = [], warehouses
                                     {data.items.map((item, i) => (
                                         <tr key={i} className="align-top">
                                             <td className="px-2 py-1.5">
-                                                <select className="form-input text-sm w-full" value={item.inventory_item_id}
+                                                <SearchSelect className="form-input text-sm w-full" value={item.inventory_item_id}
                                                     onChange={e => pickInventoryItem(i, e.target.value)}>
                                                     <option value="">{isStock ? 'Select item…' : '— Custom —'}</option>
                                                     {inventoryItems.map(inv => (
                                                         <option key={inv.id} value={inv.id}>{inv.code ? `${inv.code} — ` : ''}{inv.name}</option>
                                                     ))}
-                                                </select>
+                                                </SearchSelect>
                                                 {itemError(i) && <p className="form-error">{itemError(i)}</p>}
                                             </td>
                                             <td className="px-2 py-1.5">
@@ -262,15 +263,15 @@ export default function PurchaseCreate({ vendors = [], projects = [], warehouses
                                     </FormField>
                                 )}
                                 <FormField label="Method" error={errors.payment_method} required>
-                                    <select className="form-input" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
+                                    <SearchSelect className="form-input" value={data.payment_method} onChange={e => setData('payment_method', e.target.value)}>
                                         {PAYMENT_METHODS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
-                                    </select>
+                                    </SearchSelect>
                                 </FormField>
                                 <FormField label="Paid from account" error={errors.account_head_id} required>
-                                    <select className="form-input" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
+                                    <SearchSelect className="form-input" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
                                         <option value="">Select account…</option>
                                         {accountHeads.map(a => <option key={a.id} value={a.id}>{a.code ? `${a.code} — ` : ''}{a.name}</option>)}
-                                    </select>
+                                    </SearchSelect>
                                 </FormField>
                                 <FormField label="Reference" error={errors.payment_reference}>
                                     <input className="form-input" placeholder="Cheque / TrxID" value={data.payment_reference}

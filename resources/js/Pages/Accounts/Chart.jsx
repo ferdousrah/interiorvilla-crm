@@ -3,6 +3,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
 import Modal from '@/Components/Modal';
+import SearchSelect from '@/Components/SearchSelect';
 import { usePermissions } from '@/Hooks/usePermissions';
 import { PlusIcon, PencilIcon, TrashIcon, LockClosedIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
@@ -92,17 +93,17 @@ export default function ChartOfAccounts({ groups, accountHeads }) {
                 <div className="card p-3 flex flex-wrap items-center gap-2">
                     <input type="search" className="form-input text-sm py-2 w-56" placeholder="Code or account name…"
                         value={filter.search} onChange={e => setFilter(f => ({ ...f, search: e.target.value }))} />
-                    <select className="form-input text-sm py-2 w-auto capitalize" value={filter.type}
+                    <SearchSelect className="form-input text-sm py-2 w-auto capitalize" value={filter.type}
                         onChange={e => setFilter(f => ({ ...f, type: e.target.value }))}>
                         <option value="">All types</option>
                         {ACCOUNT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-                    </select>
-                    <select className="form-input text-sm py-2 w-auto" value={filter.active}
+                    </SearchSelect>
+                    <SearchSelect className="form-input text-sm py-2 w-auto" value={filter.active}
                         onChange={e => setFilter(f => ({ ...f, active: e.target.value }))}>
                         <option value="">All statuses</option>
                         <option value="1">Active</option>
                         <option value="0">Inactive</option>
-                    </select>
+                    </SearchSelect>
                     {(filtering || filter.type) && (
                         <button type="button" className="btn text-sm text-gray-500"
                             onClick={() => setFilter({ search: '', type: '', active: '' })}>Clear</button>
@@ -181,10 +182,10 @@ export default function ChartOfAccounts({ groups, accountHeads }) {
                         </FormField>
                         <FormField label="Group" error={errors.group_id} required>
                             <div className="flex gap-2">
-                                <select className="form-input flex-1" value={data.group_id} onChange={e => setData('group_id', e.target.value)}>
+                                <SearchSelect className="form-input flex-1" value={data.group_id} onChange={e => setData('group_id', e.target.value)}>
                                     <option value="">Select Group…</option>
                                     {(groups ?? []).map(g => <option key={g.id} value={g.id}>{g.name} ({g.type})</option>)}
-                                </select>
+                                </SearchSelect>
                                 <button type="button" onClick={() => setShowGroupModal(true)}
                                     className="btn btn-secondary px-3 flex-shrink-0" title="Create a new group">
                                     <PlusIcon className="w-4 h-4" />
@@ -227,11 +228,11 @@ export default function ChartOfAccounts({ groups, accountHeads }) {
                                     onChange={e => editForm.setData('code', e.target.value)} />
                             </FormField>
                             <FormField label="Group" error={editForm.errors.group_id} required>
-                                <select className="form-input disabled:bg-gray-50 disabled:text-gray-500" value={editForm.data.group_id}
+                                <SearchSelect className="form-input disabled:bg-gray-50 disabled:text-gray-500" value={editForm.data.group_id}
                                     disabled={editing.is_system}
                                     onChange={e => editForm.setData('group_id', e.target.value)}>
                                     {(groups ?? []).map(g => <option key={g.id} value={g.id}>{g.name} ({g.type})</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Opening Balance (৳)" error={editForm.errors.opening_balance}>
                                 <input type="number" step="0.01" className="form-input" value={editForm.data.opening_balance}
@@ -266,10 +267,10 @@ export default function ChartOfAccounts({ groups, accountHeads }) {
                             placeholder="e.g. Cash & Bank, Operating Expenses" autoFocus />
                     </FormField>
                     <FormField label="Type" error={groupForm.errors.type} required>
-                        <select className="form-input" value={groupForm.data.type}
+                        <SearchSelect className="form-input" value={groupForm.data.type}
                             onChange={e => groupForm.setData('type', e.target.value)}>
                             {ACCOUNT_TYPES.map(t => <option key={t} value={t} className="capitalize">{t}</option>)}
-                        </select>
+                        </SearchSelect>
                         <p className="text-[11px] text-gray-500 mt-1.5">
                             <strong>Asset</strong>: cash, bank, receivables · <strong>Liability</strong>: payables, loans · <strong>Equity</strong>: capital · <strong>Income</strong>: revenue · <strong>Expense</strong>: costs
                         </p>

@@ -6,6 +6,7 @@ import PageHeader from '@/Components/PageHeader';
 import Pagination from '@/Components/Pagination';
 import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { PlusIcon, PencilIcon, TrashIcon, MagnifyingGlassIcon, Cog6ToothIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 export default function MaterialsIndex(props) {
@@ -63,11 +64,11 @@ export default function MaterialsIndex(props) {
                         <input type="search" placeholder="Search materials…" className="form-input pl-8 text-sm py-2 w-60"
                             value={ui.search} onChange={e => setUiField('search', e.target.value)} />
                     </div>
-                    <select className="form-input text-sm py-2" value={ui.category}
+                    <SearchSelect className="form-input text-sm py-2" value={ui.category}
                         onChange={e => { setUiField('category', e.target.value); applyFilters({ category: e.target.value }); }}>
                         <option value="">All Categories</option>
                         {availableCategories.map(c => <option key={c.slug} value={c.slug}>{c.icon} {c.name}</option>)}
-                    </select>
+                    </SearchSelect>
                     <button type="submit" className="btn btn-secondary text-sm">Search</button>
                 </form>
             </div>
@@ -217,14 +218,14 @@ function MaterialModal({ open, material, serviceCategories, availableUnits, avai
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FormField label="Category" error={form.errors.category} required>
                         <div className="flex gap-2">
-                            <select className="form-input flex-1"
+                            <SearchSelect className="form-input flex-1"
                                 value={form.data.category}
                                 onChange={e => form.setData('category', e.target.value)}>
                                 {availableCategories.map(c => <option key={c.slug} value={c.slug}>{c.icon} {c.name}</option>)}
                                 {form.data.category && !availableCategories.some(c => c.slug === form.data.category) && (
                                     <option value={form.data.category}>{form.data.category} (legacy)</option>
                                 )}
-                            </select>
+                            </SearchSelect>
                             <button type="button" onClick={addNewCategory} disabled={savingLookup}
                                 className="btn text-sm flex items-center gap-1 px-2" title="Add a new category">
                                 <PlusIcon className="w-4 h-4" /> New
@@ -237,7 +238,7 @@ function MaterialModal({ open, material, serviceCategories, availableUnits, avai
                     </FormField>
                     <FormField label="Unit" error={form.errors.unit} required>
                         <div className="flex gap-2">
-                            <select className="form-input flex-1"
+                            <SearchSelect className="form-input flex-1"
                                 value={form.data.unit}
                                 onChange={e => form.setData('unit', e.target.value)}>
                                 <option value="">Select unit…</option>
@@ -245,7 +246,7 @@ function MaterialModal({ open, material, serviceCategories, availableUnits, avai
                                 {form.data.unit && !availableUnits.some(u => u.code === form.data.unit) && (
                                     <option value={form.data.unit}>{form.data.unit} (custom)</option>
                                 )}
-                            </select>
+                            </SearchSelect>
                             <button type="button" onClick={addNewUnit} disabled={savingLookup}
                                 className="btn text-sm flex items-center gap-1 px-2" title="Add a new unit">
                                 <PlusIcon className="w-4 h-4" /> New

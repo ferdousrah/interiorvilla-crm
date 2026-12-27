@@ -3,6 +3,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FilterBar from '@/Components/FilterBar';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatDate } from '@/utils/formatters';
 
 export default function InventoryIssue({ items = [], projects = [], warehouses = [], history = [], filters = {} }) {
@@ -42,16 +43,16 @@ export default function InventoryIssue({ items = [], projects = [], warehouses =
                 <form onSubmit={submit} className="card p-6 space-y-4 max-w-4xl">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <FormField label="Project" error={errors.project_id} required>
-                            <select className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
                                 <option value="">— Select Project —</option>
                                 {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Warehouse" error={errors.warehouse_id} required>
-                            <select className="form-input" value={data.warehouse_id} onChange={e => setData('warehouse_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.warehouse_id} onChange={e => setData('warehouse_id', e.target.value)}>
                                 <option value="">— Select Warehouse —</option>
                                 {warehouses.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Issue Date" error={errors.issue_date} required>
                             <input type="date" className="form-input" value={data.issue_date}
@@ -79,7 +80,7 @@ export default function InventoryIssue({ items = [], projects = [], warehouses =
                                 {data.items.map((row, i) => (
                                     <tr key={i} className="align-top">
                                         <td className="px-2 py-1.5">
-                                            <select className="form-input text-sm w-full" value={row.inventory_item_id}
+                                            <SearchSelect className="form-input text-sm w-full" value={row.inventory_item_id}
                                                 onChange={e => updateItem(i, 'inventory_item_id', e.target.value)} required>
                                                 <option value="">Select Item…</option>
                                                 {items.map(it => (
@@ -87,7 +88,7 @@ export default function InventoryIssue({ items = [], projects = [], warehouses =
                                                         {it.code ? `${it.code} — ` : ''}{it.name} ({it.unit})
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </SearchSelect>
                                             {errors[`items.${i}.inventory_item_id`] && (
                                                 <p className="text-[10px] text-red-600 mt-0.5">{errors[`items.${i}.inventory_item_id`]}</p>
                                             )}

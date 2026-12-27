@@ -2,6 +2,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 
 export default function InventoryItemEdit({ item, categories = [] }) {
     const { data, setData, put, processing, errors } = useForm({
@@ -36,10 +37,10 @@ export default function InventoryItemEdit({ item, categories = [] }) {
                                     No categories. <Link href={route('inventory.categories.index')} className="underline font-medium">Add one</Link>.
                                 </div>
                             ) : (
-                                <select className="form-input" value={data.category_id} onChange={e => setData('category_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.category_id} onChange={e => setData('category_id', e.target.value)}>
                                     <option value="">— none —</option>
                                     {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             )}
                         </FormField>
                         <FormField label="Unit" error={errors.unit} required>

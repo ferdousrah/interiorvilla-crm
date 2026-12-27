@@ -4,6 +4,7 @@ import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 
 const CATEGORIES = [
@@ -93,39 +94,39 @@ export default function CostEstimationEdit({ estimation, clients = [], leads = [
                     <h3 className="text-sm font-semibold text-gray-700 mb-4">Estimation Details</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         <FormField label="Service Category" error={errors.service_group} required>
-                            <select className="form-input" value={data.service_group}
+                            <SearchSelect className="form-input" value={data.service_group}
                                 onChange={e => { setData('service_group', e.target.value); setData('service_type', ''); }}>
                                 <option value="">Select…</option>
                                 {Object.keys(serviceCategories).map(g => <option key={g} value={g}>{g}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Service Type" error={errors.service_type} required>
-                            <select className="form-input" value={data.service_type}
+                            <SearchSelect className="form-input" value={data.service_type}
                                 onChange={e => setData('service_type', e.target.value)} disabled={!data.service_group}>
                                 <option value="">{data.service_group ? 'Select…' : 'Select category first'}</option>
                                 {serviceTypes.map(t => <option key={t} value={t}>{t}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Title" error={errors.title} required>
                             <input className="form-input" value={data.title} onChange={e => setData('title', e.target.value)} />
                         </FormField>
                         <FormField label="Lead" error={errors.lead_id}>
-                            <select className="form-input" value={data.lead_id} onChange={e => setData('lead_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.lead_id} onChange={e => setData('lead_id', e.target.value)}>
                                 <option value="">None</option>
                                 {leads.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Client" error={errors.client_id}>
-                            <select className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.client_id} onChange={e => setData('client_id', e.target.value)}>
                                 <option value="">None</option>
                                 {clients.map(c => <option key={c.id} value={c.id}>{c.name} ({c.code})</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Project" error={errors.project_id}>
-                            <select className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
                                 <option value="">None</option>
                                 {projects.map(p => <option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Markup %" error={errors.markup_pct}>
                             <input type="number" min="0" max="200" step="0.5" className="form-input" value={data.markup_pct}
@@ -178,13 +179,13 @@ export default function CostEstimationEdit({ estimation, clients = [], leads = [
                                                 return (
                                                     <tr key={item._key} className="hover:bg-gray-50/50 group">
                                                         <td className="px-3 py-1.5">
-                                                            <select className="form-input text-xs w-full"
+                                                            <SearchSelect className="form-input text-xs w-full"
                                                                 value={item.material_id || ''}
                                                                 onChange={e => selectMaterialForItem(item._idx, e.target.value)}
                                                                 disabled={!data.service_type || categoryMaterials.length === 0}>
                                                                 <option value="">— Custom —</option>
                                                                 {categoryMaterials.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-                                                            </select>
+                                                            </SearchSelect>
                                                         </td>
                                                         <td className="px-3 py-1.5">
                                                             <input className="form-input text-xs w-full" value={item.description}

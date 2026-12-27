@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatDate } from '@/utils/formatters';
 import { PlusIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
@@ -38,12 +39,12 @@ export default function CostEstimationsIndex({ estimations, filters }) {
                         <input type="search" placeholder="Search code, title…" className="form-input pl-8 text-sm py-2 w-60"
                             value={search} onChange={e => setSearch(e.target.value)} />
                     </div>
-                    <select className="form-input text-sm py-2" value={status}
+                    <SearchSelect className="form-input text-sm py-2" value={status}
                         onChange={e => { setStatus(e.target.value); applyFilters({ status: e.target.value }); }}>
                         <option value="">All</option>
                         <option value="draft">Draft</option>
                         <option value="final">Final</option>
-                    </select>
+                    </SearchSelect>
                     <button type="submit" className="btn btn-secondary text-sm">Search</button>
                 </form>
             </div>

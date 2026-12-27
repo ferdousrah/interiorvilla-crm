@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 import { useState } from 'react';
 
 export default function GRNCreate({ purchaseOrders, warehouses }) {
@@ -49,20 +50,20 @@ export default function GRNCreate({ purchaseOrders, warehouses }) {
                     <div className="card p-6">
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                             <FormField label="Purchase Order" error={errors.po_id} required>
-                                <select className="form-input" value={data.po_id} onChange={e => selectPO(e.target.value)}>
+                                <SearchSelect className="form-input" value={data.po_id} onChange={e => selectPO(e.target.value)}>
                                     <option value="">Select PO…</option>
                                     {(purchaseOrders ?? []).map(po => (
                                         <option key={po.id} value={po.id}>
                                             {po.code} — {po.vendor?.name ?? 'No vendor'}{po.status ? ` (${po.status.replace('_', ' ')})` : ''}
                                         </option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Warehouse" error={errors.warehouse_id} required>
-                                <select className="form-input" value={data.warehouse_id} onChange={e => setData('warehouse_id', e.target.value)}>
+                                <SearchSelect className="form-input" value={data.warehouse_id} onChange={e => setData('warehouse_id', e.target.value)}>
                                     <option value="">Select Warehouse…</option>
                                     {(warehouses ?? []).map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Received Date" error={errors.received_date} required>
                                 <input type="date" className="form-input" value={data.received_date} onChange={e => setData('received_date', e.target.value)} />
@@ -96,12 +97,12 @@ export default function GRNCreate({ purchaseOrders, warehouses }) {
                                                     onChange={e => updateItem(i, 'quantity_received', e.target.value)} />
                                             </td>
                                             <td className="px-2 py-1.5">
-                                                <select className="form-input text-sm w-full" value={item.condition}
+                                                <SearchSelect className="form-input text-sm w-full" value={item.condition}
                                                     onChange={e => updateItem(i, 'condition', e.target.value)}>
                                                     <option value="good">Good</option>
                                                     <option value="partial">Partial</option>
                                                     <option value="damaged">Damaged</option>
-                                                </select>
+                                                </SearchSelect>
                                             </td>
                                         </tr>
                                     ))}

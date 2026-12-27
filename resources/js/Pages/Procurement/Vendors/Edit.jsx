@@ -4,6 +4,7 @@ import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
 import VendorCategoryManager from '@/Components/VendorCategoryManager';
+import SearchSelect from '@/Components/SearchSelect';
 import { Cog6ToothIcon } from '@heroicons/react/24/outline';
 
 const TYPES = [
@@ -44,9 +45,9 @@ export default function VendorEdit({ vendor, categories = [] }) {
                             <input className="form-input" value={data.name} onChange={e => setData('name', e.target.value)} />
                         </FormField>
                         <FormField label="Type" error={errors.type} required>
-                            <select className="form-input" value={data.type} onChange={e => setData('type', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.type} onChange={e => setData('type', e.target.value)}>
                                 {TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
                         <FormField label="Phone" error={errors.phone} required>
                             <input className="form-input" value={data.phone} onChange={e => setData('phone', e.target.value)} />
@@ -59,12 +60,12 @@ export default function VendorEdit({ vendor, categories = [] }) {
                         </FormField>
                         <FormField label="Category" error={errors.category}>
                             <div className="flex gap-2">
-                                <select className="form-input flex-1" value={data.category} onChange={e => setData('category', e.target.value)}>
+                                <SearchSelect className="form-input flex-1" value={data.category} onChange={e => setData('category', e.target.value)}>
                                     {!categories.some(c => c.name === data.category) && data.category && (
                                         <option value={data.category} className="capitalize">{data.category}</option>
                                     )}
                                     {categories.map(c => <option key={c.id} value={c.name} className="capitalize">{c.name}</option>)}
-                                </select>
+                                </SearchSelect>
                                 <button type="button" onClick={() => setCatManagerOpen(true)}
                                     className="btn px-2.5" title="Manage categories">
                                     <Cog6ToothIcon className="w-4 h-4" />

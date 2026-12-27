@@ -2,6 +2,7 @@ import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import FormField from '@/Components/FormField';
+import SearchSelect from '@/Components/SearchSelect';
 
 const PAYMENT_METHODS = ['cash', 'bank_transfer', 'cheque', 'bkash', 'nagad', 'rocket', 'other'];
 
@@ -34,17 +35,17 @@ export default function ExpenseCreate({ expenseHeads, cashBankHeads, projects })
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <FormField label="Expense Category" error={errors.account_head_id} required>
-                            <select className="form-input" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.account_head_id} onChange={e => setData('account_head_id', e.target.value)}>
                                 <option value="">Select category…</option>
                                 {expenseHeads.map(h => <option key={h.id} value={h.id}>{h.code} — {h.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
 
                         <FormField label="Project (optional)" error={errors.project_id}>
-                            <select className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.project_id} onChange={e => setData('project_id', e.target.value)}>
                                 <option value="">No project</option>
                                 {projects.map(p => <option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
 
                         <FormField label="Amount (৳)" error={errors.amount} required>
@@ -56,10 +57,10 @@ export default function ExpenseCreate({ expenseHeads, cashBankHeads, projects })
                         </FormField>
 
                         <FormField label="Paid From (Account)" error={errors.paid_from} required>
-                            <select className="form-input" value={data.paid_from} onChange={e => setData('paid_from', e.target.value)}>
+                            <SearchSelect className="form-input" value={data.paid_from} onChange={e => setData('paid_from', e.target.value)}>
                                 <option value="">Select account…</option>
                                 {cashBankHeads.map(h => <option key={h.id} value={h.id}>{h.code} — {h.name}</option>)}
-                            </select>
+                            </SearchSelect>
                         </FormField>
 
                         <FormField label="Reference" error={errors.reference}>

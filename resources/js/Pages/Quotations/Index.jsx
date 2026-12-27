@@ -3,6 +3,7 @@ import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import Badge from '@/Components/Badge';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatDate } from '@/utils/formatters';
 import { PlusIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
@@ -52,11 +53,11 @@ export default function QuotationsIndex({ quotations, filters }) {
                             onChange={e => setSearch(e.target.value)}
                         />
                     </div>
-                    <select className="form-input text-sm py-2" value={status}
+                    <SearchSelect className="form-input text-sm py-2" value={status}
                         onChange={e => { setStatus(e.target.value); applyFilters({ status: e.target.value }); }}>
                         <option value="">All Statuses</option>
                         {STATUSES.map(s => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-                    </select>
+                    </SearchSelect>
                     <button type="submit" className="btn btn-secondary text-sm">Search</button>
                     {(search || status) && (
                         <button type="button" onClick={() => { setSearch(''); setStatus(''); router.get(route('quotations.index'), {}, { replace: true }); }}

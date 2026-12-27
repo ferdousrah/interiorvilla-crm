@@ -3,6 +3,7 @@ import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
 import Badge from '@/Components/Badge';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatDate, isPastDue } from '@/utils/formatters';
 import { PlusIcon, MagnifyingGlassIcon, CalendarIcon, ChevronUpDownIcon } from '@heroicons/react/24/outline';
 
@@ -61,18 +62,18 @@ export default function LeadsIndex({ leads, users, filters }) {
                             onChange={e => setSearch(e.target.value)}
                         />
                     </div>
-                    <select className="form-input text-sm py-2" value={status} onChange={e => { setStatus(e.target.value); applyFilters({ status: e.target.value }); }}>
+                    <SearchSelect className="form-input text-sm py-2" value={status} onChange={e => { setStatus(e.target.value); applyFilters({ status: e.target.value }); }}>
                         <option value="">All Statuses</option>
                         {STATUSES.map(s => <option key={s} value={s} className="capitalize">{s === 'contacted' ? 'Meeting' : s.replace(/_/g, ' ')}</option>)}
-                    </select>
-                    <select className="form-input text-sm py-2" value={source} onChange={e => { setSource(e.target.value); applyFilters({ source: e.target.value }); }}>
+                    </SearchSelect>
+                    <SearchSelect className="form-input text-sm py-2" value={source} onChange={e => { setSource(e.target.value); applyFilters({ source: e.target.value }); }}>
                         <option value="">All Sources</option>
                         {SOURCES.map(s => <option key={s} value={s} className="capitalize">{s.replace(/_/g, ' ')}</option>)}
-                    </select>
-                    <select className="form-input text-sm py-2" value={assignedTo} onChange={e => { setAssignedTo(e.target.value); applyFilters({ assigned_to: e.target.value }); }}>
+                    </SearchSelect>
+                    <SearchSelect className="form-input text-sm py-2" value={assignedTo} onChange={e => { setAssignedTo(e.target.value); applyFilters({ assigned_to: e.target.value }); }}>
                         <option value="">All Assignees</option>
                         {(users ?? []).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
-                    </select>
+                    </SearchSelect>
                     <button type="submit" className="btn btn-secondary text-sm">Search</button>
                     {hasFilters && (
                         <button type="button" onClick={clearFilters} className="text-xs text-gray-400 hover:text-gray-600">Clear</button>

@@ -6,6 +6,7 @@ import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
 import FilterBar from '@/Components/FilterBar';
 import Pagination from '@/Components/Pagination';
+import SearchSelect from '@/Components/SearchSelect';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import {
     PlusIcon, Cog6ToothIcon, ClockIcon, CheckCircleIcon, XCircleIcon,
@@ -203,10 +204,10 @@ export default function Expenses({
                                 <input className="form-input text-sm" value={form.data.description} onChange={e => form.setData('description', e.target.value)} />
                             </FormField>
                             <FormField label="Category" error={form.errors.expense_category_id}>
-                                <select className="form-input text-sm" value={form.data.expense_category_id} onChange={e => form.setData('expense_category_id', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={form.data.expense_category_id} onChange={e => form.setData('expense_category_id', e.target.value)}>
                                     <option value="">— none —</option>
                                     {expenseCategories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Amount (BDT)" error={form.errors.amount} required>
                                 <input type="number" step="0.01" className="form-input text-sm" value={form.data.amount} onChange={e => form.setData('amount', e.target.value)} />
@@ -215,22 +216,22 @@ export default function Expenses({
                                 <input type="date" className="form-input text-sm" value={form.data.expense_date} onChange={e => form.setData('expense_date', e.target.value)} />
                             </FormField>
                             <FormField label="Account Head" error={form.errors.account_head_id} required>
-                                <select className="form-input text-sm" value={form.data.account_head_id} onChange={e => form.setData('account_head_id', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={form.data.account_head_id} onChange={e => form.setData('account_head_id', e.target.value)}>
                                     <option value="">Select…</option>
                                     {accountHeads.map(h => <option key={h.id} value={h.id}>{h.code} — {h.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Paid From" error={form.errors.paid_from} required>
-                                <select className="form-input text-sm" value={form.data.paid_from} onChange={e => form.setData('paid_from', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={form.data.paid_from} onChange={e => form.setData('paid_from', e.target.value)}>
                                     <option value="">Select…</option>
                                     {cashBankHeads.map(h => <option key={h.id} value={h.id}>{h.code} — {h.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Project (optional)" error={form.errors.project_id}>
-                                <select className="form-input text-sm" value={form.data.project_id} onChange={e => form.setData('project_id', e.target.value)}>
+                                <SearchSelect className="form-input text-sm" value={form.data.project_id} onChange={e => form.setData('project_id', e.target.value)}>
                                     <option value="">— none —</option>
                                     {projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Reference" error={form.errors.reference}>
                                 <input className="form-input text-sm" value={form.data.reference} onChange={e => form.setData('reference', e.target.value)} />
@@ -357,36 +358,36 @@ export default function Expenses({
                                     onChange={e => editForm.setData('expense_date', e.target.value)} />
                             </FormField>
                             <FormField label="Category" error={editForm.errors.expense_category_id}>
-                                <select className="form-input" value={editForm.data.expense_category_id}
+                                <SearchSelect className="form-input" value={editForm.data.expense_category_id}
                                     onChange={e => editForm.setData('expense_category_id', e.target.value)}>
                                     <option value="">— none —</option>
                                     {withCurrent(expenseCategories, editing.category).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Account Head" error={editForm.errors.account_head_id} required>
-                                <select className="form-input" value={editForm.data.account_head_id}
+                                <SearchSelect className="form-input" value={editForm.data.account_head_id}
                                     onChange={e => editForm.setData('account_head_id', e.target.value)}>
                                     <option value="">Select…</option>
                                     {withCurrent(accountHeads, editing.accountHead ?? editing.account_head).map(h => (
                                         <option key={h.id} value={h.id}>{h.code} — {h.name}</option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Paid From" error={editForm.errors.paid_from} required>
-                                <select className="form-input" value={editForm.data.paid_from}
+                                <SearchSelect className="form-input" value={editForm.data.paid_from}
                                     onChange={e => editForm.setData('paid_from', e.target.value)}>
                                     <option value="">Select…</option>
                                     {withCurrent(cashBankHeads, editing.paidFrom).map(h => (
                                         <option key={h.id} value={h.id}>{h.code} — {h.name}</option>
                                     ))}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <FormField label="Project (optional)" error={editForm.errors.project_id}>
-                                <select className="form-input" value={editForm.data.project_id}
+                                <SearchSelect className="form-input" value={editForm.data.project_id}
                                     onChange={e => editForm.setData('project_id', e.target.value)}>
                                     <option value="">— none —</option>
                                     {withCurrent(projects, editing.project).map(pr => <option key={pr.id} value={pr.id}>{pr.name}</option>)}
-                                </select>
+                                </SearchSelect>
                             </FormField>
                             <div className="sm:col-span-2">
                                 <FormField label="Reference" error={editForm.errors.reference}>

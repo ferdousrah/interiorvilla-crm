@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import SearchSelect from '@/Components/SearchSelect';
 import {
     PlusIcon, EyeIcon, PencilIcon, MagnifyingGlassIcon,
     ExclamationTriangleIcon, CubeIcon, XCircleIcon,
@@ -109,12 +110,12 @@ export default function InventoryItemsIndex({ items, categories = [], filters = 
                             value={ui.search}
                             onChange={e => setUiField('search', e.target.value)} />
                     </div>
-                    <select className="form-input text-sm min-w-[160px]"
+                    <SearchSelect className="form-input text-sm min-w-[160px]"
                         value={ui.category_id}
                         onChange={e => { setUiField('category_id', e.target.value); router.get(route('inventory.items.index'), { ...ui, category_id: e.target.value }, { preserveState: true, replace: true }); }}>
                         <option value="">All Categories</option>
                         {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                    </select>
+                    </SearchSelect>
                     <button type="submit" className="btn text-sm">Search</button>
                     {(ui.search || ui.category_id || ui.stock_status) && (
                         <button type="button" onClick={resetFilters} className="btn text-sm">Reset</button>

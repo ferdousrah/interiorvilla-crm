@@ -233,8 +233,8 @@
                             <td class="desc">@if($body !== null && $body !== '')<span class="title">{{ $head }}</span><span class="body">{{ $body }}</span>@else<span class="body">{{ $head }}</span>@endif</td>
                             <td class="num">{{ number_format($item->quantity, 2) }}</td>
                             <td class="ctr">{{ $item->unit }}</td>
-                            <td class="num">{{ number_format($item->unit_rate, 2) }}</td>
-                            <td class="num">{{ number_format($item->total, 2) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format($item->unit_rate) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format($item->total) }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="ctr" style="color:#9ca3af; padding:14px;">No line items</td></tr>
@@ -243,14 +243,14 @@
                     {{-- Subtotal --}}
                     <tr class="totals-row">
                         <td colspan="5" style="text-align:right;">Subtotal</td>
-                        <td class="num">{{ number_format($invoice->subtotal, 2) }}</td>
+                        <td class="num">{{ \App\Support\Taka::format($invoice->subtotal) }}</td>
                     </tr>
 
                     {{-- Discount --}}
                     @if((float) $invoice->discount_amount > 0)
                         <tr class="totals-row">
                             <td colspan="5" style="text-align:right;">Discount</td>
-                            <td class="num" style="color:#dc2626;">− {{ number_format($invoice->discount_amount, 2) }}</td>
+                            <td class="num" style="color:#dc2626;">− {{ \App\Support\Taka::format($invoice->discount_amount) }}</td>
                         </tr>
                     @endif
 
@@ -258,7 +258,7 @@
                     @if((float) $invoice->transportation_amount > 0)
                         <tr class="totals-row">
                             <td colspan="5" style="text-align:right;">Transportation</td>
-                            <td class="num">{{ number_format($invoice->transportation_amount, 2) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format($invoice->transportation_amount) }}</td>
                         </tr>
                     @endif
 
@@ -266,7 +266,7 @@
                     @if(((float) $invoice->discount_amount > 0 || (float) $invoice->transportation_amount > 0) && ((float) $invoice->vat_amount > 0 || (float) $invoice->supervision_amount > 0))
                         <tr class="totals-row">
                             <td colspan="5" style="text-align:right;">Total</td>
-                            <td class="num">{{ number_format((float) $invoice->subtotal - (float) $invoice->discount_amount + (float) $invoice->transportation_amount, 2) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format((float) $invoice->subtotal - (float) $invoice->discount_amount + (float) $invoice->transportation_amount) }}</td>
                         </tr>
                     @endif
 
@@ -274,7 +274,7 @@
                     @if((float) $invoice->vat_amount > 0)
                         <tr class="totals-row">
                             <td colspan="5" style="text-align:right;">VAT ({{ rtrim(rtrim(number_format($invoice->vat_pct, 2), '0'), '.') }}%)</td>
-                            <td class="num">{{ number_format($invoice->vat_amount, 2) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format($invoice->vat_amount) }}</td>
                         </tr>
                     @endif
 
@@ -282,21 +282,21 @@
                     @if((float) $invoice->supervision_amount > 0)
                         <tr class="totals-row">
                             <td colspan="5" style="text-align:right;">Supervision &amp; Implementation {{ rtrim(rtrim(number_format($invoice->supervision_pct, 2), '0'), '.') }}%</td>
-                            <td class="num">{{ number_format($invoice->supervision_amount, 2) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format($invoice->supervision_amount) }}</td>
                         </tr>
                     @endif
 
                     {{-- Grand Total --}}
                     <tr class="grand-row">
                         <td colspan="5" style="text-align:right;">GRAND TOTAL (BDT)</td>
-                        <td class="num">{{ number_format($invoice->grand_total, 2) }}</td>
+                        <td class="num">{{ \App\Support\Taka::format($invoice->grand_total) }}</td>
                     </tr>
 
                     {{-- Paid + Balance (only show if there's a payment) --}}
                     @if((float) $invoice->paid_amount > 0)
                         <tr class="paid-row">
                             <td colspan="5" style="text-align:right;">Amount Paid</td>
-                            <td class="num">{{ number_format($invoice->paid_amount, 2) }}</td>
+                            <td class="num">{{ \App\Support\Taka::format($invoice->paid_amount) }}</td>
                         </tr>
                     @endif
 
@@ -304,7 +304,7 @@
                     @if($balanceDue > 0.01)
                         <tr class="balance-row">
                             <td colspan="5" style="text-align:right;">BALANCE DUE</td>
-                            <td class="num">BDT {{ number_format($balanceDue, 2) }}</td>
+                            <td class="num">BDT {{ \App\Support\Taka::format($balanceDue) }}</td>
                         </tr>
                     @endif
                 </tbody>

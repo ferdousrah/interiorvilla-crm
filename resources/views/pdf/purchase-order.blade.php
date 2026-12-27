@@ -68,19 +68,19 @@
                 <td>{{ $item->description }}</td>
                 <td>{{ $item->unit }}</td>
                 <td class="text-right">{{ $item->quantity_ordered }}</td>
-                <td class="text-right">৳{{ number_format($item->unit_rate, 2) }}</td>
-                <td class="text-right">৳{{ number_format($item->total, 2) }}</td>
+                <td class="text-right">BDT {{ \App\Support\Taka::format($item->unit_rate) }}</td>
+                <td class="text-right">BDT {{ \App\Support\Taka::format($item->total) }}</td>
             </tr>
             @endforeach
         </tbody>
     </table>
 
     <div style="padding: 12px 24px; text-align: right; margin-top: 12px;">
-        <div>Subtotal: ৳{{ number_format($po->subtotal, 2) }}</div>
-        @if($po->vat_amount > 0)<div>VAT: ৳{{ number_format($po->vat_amount, 2) }}</div>@endif
-        @if($po->other_charges > 0)<div>Other Charges: ৳{{ number_format($po->other_charges, 2) }}</div>@endif
+        <div>Subtotal: BDT {{ \App\Support\Taka::format($po->subtotal) }}</div>
+        @if($po->vat_amount > 0)<div>VAT: BDT {{ \App\Support\Taka::format($po->vat_amount) }}</div>@endif
+        @if($po->other_charges > 0)<div>Other Charges: BDT {{ \App\Support\Taka::format($po->other_charges) }}</div>@endif
         <div style="font-weight: bold; font-size: 13px; color: #4f46e5; margin-top: 6px; border-top: 2px solid #4f46e5; padding-top: 6px;">
-            Grand Total: ৳{{ number_format($po->grand_total, 2) }}
+            Grand Total: BDT {{ \App\Support\Taka::format($po->grand_total) }}
         </div>
     </div>
 

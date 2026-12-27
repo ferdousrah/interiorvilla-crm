@@ -52,7 +52,7 @@ class QuotationMail extends Mailable
     {
         $this->quotation->loadMissing(['client', 'lead', 'items', 'createdBy']);
 
-        $logoPath = Setting::get('company_logo');
+        $logoPath = Setting::get('quotation_logo') ?: Setting::get('company_logo');
         $logoSrc = null;
         if ($logoPath) {
             $abs = storage_path('app/public/' . $logoPath);

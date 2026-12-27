@@ -26,37 +26,36 @@
 
         /* PDF overrides — flatten the card, repeat letterhead header/footer per page */
         @if($isPdf ?? false)
-        @page { margin: 34mm 7mm 24mm 7mm; }       /* top right bottom left — leave room for fixed header/footer */
-        body { background: #fff; font-size: 12.5px; line-height: 1.45; }
+        @page { margin: 25mm 7mm 17mm 7mm; }       /* top right bottom left — leave room for fixed header/footer */
+        body { background: #fff; font-size: 10.5px; line-height: 1.25; }
         .wrap { max-width: 100%; padding: 0; margin: 0; }
         .sheet { box-shadow: none; border-radius: 0; padding: 0; }
 
         /* Repeating page header (every page) */
         .page-header {
             position: fixed;
-            top: -28mm;
+            top: -20mm;
             left: 0; right: 0;
-            height: 24mm;
-            padding-bottom: 3mm;
+            height: 17mm;
             border-bottom: 1px solid #d1d5db;
         }
-        .page-header .hdr-date { font-size: 12px; color: #1f2937; padding-top: 6mm; }
+        .page-header .hdr-date { font-size: 10.5px; color: #1f2937; }
         .page-header .hdr-date strong { font-weight: 700; }
         .page-header .hdr-logo { text-align: right; }
-        .page-header .hdr-logo img { max-height: 18mm; max-width: 60mm; display: inline-block; }
+        .page-header .hdr-logo img { max-height: 14mm; max-width: 50mm; display: inline-block; }
         .page-header .hdr-name { font-size: 14px; font-weight: 700; color: #111827; }
         .page-header .hdr-tagline { font-size: 9px; letter-spacing: 2px; color: #059669; text-transform: uppercase; }
 
         /* Repeating page footer (every page) */
         .page-footer {
             position: fixed;
-            bottom: -18mm;
+            bottom: -13mm;
             left: 0; right: 0;
-            height: 12mm;
-            padding-top: 3mm;
+            height: 9mm;
+            padding-top: 2mm;
             border-top: 1px solid #d1d5db;
             text-align: center;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
             color: #1f2937;
         }
@@ -235,11 +234,37 @@
         .btn-outline { border-color: #d1d5db; color: #374151; background: #fff; }
 
         @if($isPdf ?? false)
-        /* PDF only: compact fixed columns so Description keeps maximum width */
-        .boq thead th { padding: 8px 5px; }
-        .boq td { padding: 7px 5px; }
-        .boq td.num { font-size: 12px; }
-        .boq tr.item-row td.desc { padding-left: 8px; padding-right: 8px; }
+        /* PDF only: small type and tight rows so the quotation takes fewer pages */
+        .to-block { font-size: 11px; line-height: 1.3; margin-bottom: 8px; }
+        .subject-bar { font-size: 11px; padding: 5px 8px; margin-bottom: 8px; }
+
+        .boq { font-size: 10px; margin-top: 0; }
+        .boq thead th { font-size: 10px; padding: 4px 5px; }
+        .boq td { padding: 3px 5px; }
+        .boq td.num, .boq td.idx { font-size: 10px; }
+        .boq tr.section-header td { font-size: 10.5px; padding: 4px 5px; }
+        .boq tr.item-row td.desc { font-size: 10px; line-height: 1.2; }
+        .boq tr.item-row td.desc .title { font-size: 10.5px; margin-bottom: 1px; }
+        .boq tr.subtotal-row td, .boq tr.grandline-row td { font-size: 10px; padding: 4px 5px; }
+        .boq tr.final-row td { font-size: 12px; padding: 6px 5px; }
+
+        /* No section title alone at a page end, no total alone at a page start */
+        .boq tr.section-header { page-break-after: avoid; }
+        .boq tr.subtotal-row, .boq tr.grandline-row, .boq tr.final-row { page-break-before: avoid; }
+
+        .in-words { font-size: 10.5px; margin: 8px 0; }
+        .in-words .value { font-weight: 700; }      /* 600 falls back to a serif font in DomPDF */
+        .terms-block { font-size: 10px; margin: 8px 0; }
+        .terms-block h4 { font-size: 10.5px; margin-bottom: 3px; }
+        .terms-block .item { margin: 1px 0; line-height: 1.3; }
+
+        /* Keep the whole signature on one page */
+        .sign-block { font-size: 10px; margin-top: 14px; page-break-inside: avoid; }
+        .sign-block .thanks { margin-bottom: 3px; }
+        .sign-block .signature-img { max-height: 50px; }
+        .sign-block .signature-spacer { height: 45px; }
+        .sign-block .company { font-size: 12px; margin: 4px 0 2px; }
+        .sign-block .meta { font-size: 10px; margin-top: 1px; }
         @endif
 
         @media print {
@@ -354,12 +379,12 @@
             <table class="boq">
                 <thead>
                     <tr>
-                        <th style="width:20px;">SL</th>
+                        <th class="ctr" style="width:{{ $isPdf ?? false ? '4%' : '20px' }};">SL</th>
                         <th>Description</th>
-                        <th class="num" style="width:42px;">Qty</th>
-                        <th class="ctr" style="width:36px;">Unit</th>
-                        <th class="num" style="width:55px;">Rate</th>
-                        <th class="num" style="width:90px;">Amount</th>
+                        <th class="num" style="width:{{ $isPdf ?? false ? '6%' : '42px' }};">Qty</th>
+                        <th class="ctr" style="width:{{ $isPdf ?? false ? '5%' : '36px' }};">Unit</th>
+                        <th class="num" style="width:{{ $isPdf ?? false ? '8%' : '55px' }};">Rate</th>
+                        <th class="num" style="width:{{ $isPdf ?? false ? '10%' : '90px' }};">Amount</th>
                     </tr>
                 </thead>
                 <tbody>

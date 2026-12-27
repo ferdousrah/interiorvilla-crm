@@ -1,20 +1,29 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import ReportActions from '@/Components/ReportActions';
 import Badge from '@/Components/Badge';
 import { formatBDT, formatDate } from '@/utils/formatters';
 
-export default function Receivables({ invoices = [], totalReceivable = 0 }) {
+export default function Receivables({ invoices = [], totalReceivable = 0, filters = {} }) {
     return (
         <AppLayout>
             <Head title="Receivables Report" />
             <PageHeader title="Outstanding Receivables" back={route('accounts.reports.index')}>
-                <ReportActions />
+                <ReportActions filters={filters} />
             </PageHeader>
             <div className="p-4 sm:p-6">
                 <div className="mb-4 p-3 bg-blue-50 rounded-lg text-sm">
                     Total Outstanding: <strong className="text-primary-700 text-base">{formatBDT(totalReceivable ?? 0)}</strong>
+                </div>
+                <div className="mb-4 print:hidden">
+                <FilterBar routeName="accounts.reports.receivables" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Invoice code, client…' },
+                    { type: 'select', name: 'due', placeholder: 'Due: all', options: [{ value: 'overdue', label: 'Overdue' }, { value: 'not_due', label: 'Not due yet' }] },
+                    { type: 'date', name: 'from', label: 'From' },
+                    { type: 'date', name: 'to', label: 'To' },
+                ]} />
                 </div>
                 <div className="card overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200">

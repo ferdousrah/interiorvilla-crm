@@ -29,14 +29,23 @@ class PurchaseOrderController extends Controller
 
         $pos = PurchaseOrder::with(['vendor', 'project', 'warehouse'])->withSum('payments', 'amount')
             ->when($request->status, fn($q, $s) => $q->where('status', $s))
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('code', 'like', "%{$s}%")
+                ->orWhereHas('vendor', fn($v) => $v->where('name', 'like', "%{$s}%"))
+                ->orWhereHas('project', fn($p) => $p->where('name', 'like', "%{$s}%"))))
             ->when($request->vendor_id, fn($q, $v) => $q->where('vendor_id', $v))
+            ->when($request->project_id, fn($q, $p) => $q->where('project_id', $p))
+            ->when($request->delivery_type, fn($q, $t) => $q->where('delivery_type', $t))
+            ->when($request->from, fn($q, $d) => $q->whereDate('order_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('order_date', '<=', $d))
             ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(25)->withQueryString();
 
         return Inertia::render('Procurement/PurchaseOrders/Index', [
             'purchaseOrders' => $pos,
-            'vendors' => Vendor::where('is_active', true)->select('id', 'name')->get(),
-            'filters' => $request->only(['status', 'vendor_id', 'project_id']),
+            'vendors' => Vendor::orderBy('name')->get(['id', 'name']),
+            'projects' => Project::orderBy('name')->get(['id', 'name']),
+            'filters' => $request->only(['search', 'status', 'vendor_id', 'project_id', 'delivery_type', 'from', 'to']),
         ]);
     }
 

@@ -40,6 +40,13 @@ class PaidServiceSubmissionController extends Controller
 
         $submissions = PaidServiceSubmission::with(['lead.client', 'accountHead', 'submittedBy', 'reviewedBy'])
             ->when(in_array($status, ['pending', 'approved', 'rejected']), fn($q) => $q->where('status', $status))
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('code', 'like', "%{$s}%")
+                ->orWhere('description', 'like', "%{$s}%")
+                ->orWhereHas('lead', fn($l) => $l->where('name', 'like', "%{$s}%"))))
+            ->when($request->payment_method, fn($q, $m) => $q->where('payment_method', $m))
+            ->when($request->from, fn($q, $d) => $q->whereDate('service_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('service_date', '<=', $d))
             ->orderByDesc('created_at')
             ->paginate(25)
             ->withQueryString();
@@ -53,7 +60,7 @@ class PaidServiceSubmissionController extends Controller
         return Inertia::render('Accounts/PaidServiceApprovals/Index', [
             'submissions' => $submissions,
             'counts'      => $counts,
-            'filters'     => ['status' => $status],
+            'filters'     => ['status' => $status] + $request->only(['search', 'payment_method', 'from', 'to']),
         ]);
     }
 

@@ -2,6 +2,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
 import { formatBDT, formatDate } from '@/utils/formatters';
@@ -21,6 +22,7 @@ export default function MyExpensesIndex({
     filters = {},
     counts = {},
     myProjects = [],
+    filterProjects = [],
     expenseCategories = [],
     expenseHeads = [],
 }) {
@@ -121,6 +123,14 @@ export default function MyExpensesIndex({
                         <p className="text-xl font-bold text-red-700 mt-1">{counts.rejected ?? 0}</p>
                     </button>
                 </div>
+
+                <FilterBar routeName="my-expenses.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Code, description, reference…' },
+                    { type: 'select', name: 'project_id', placeholder: 'All projects', options: filterProjects.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'select', name: 'expense_category_id', placeholder: 'All categories', options: expenseCategories.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'date', name: 'from', label: 'From' },
+                    { type: 'date', name: 'to', label: 'To' },
+                ]} />
 
                 {/* Expenses list */}
                 <div className="card overflow-hidden">

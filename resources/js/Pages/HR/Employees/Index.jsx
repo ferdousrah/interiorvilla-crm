@@ -1,11 +1,12 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { PlusIcon, EyeIcon, PencilIcon } from '@heroicons/react/24/outline';
 
-export default function EmployeesIndex({ employees }) {
+export default function EmployeesIndex({ employees, filters = {}, departments = [] }) {
     return (
         <AppLayout>
             <Head title="Employees" />
@@ -14,7 +15,13 @@ export default function EmployeesIndex({ employees }) {
                     <PlusIcon className="w-4 h-4" /> New Employee
                 </Link>
             </PageHeader>
-            <div className="p-4 sm:p-6">
+            <div className="p-4 sm:p-6 space-y-4">
+                <FilterBar routeName="hr.employees.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Name, code, phone, designation…' },
+                    { type: 'select', name: 'department', placeholder: 'All departments', options: departments.map(d => ({ value: d, label: d })) },
+                    { type: 'select', name: 'employment_type', placeholder: 'All employment types', options: [{ value: 'permanent', label: 'Permanent' }, { value: 'contract', label: 'Contract' }, { value: 'part_time', label: 'Part time' }, { value: 'intern', label: 'Intern' }, { value: 'daily_labour', label: 'Daily labour' }] },
+                    { type: 'select', name: 'is_active', placeholder: 'All statuses', options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
+                ]} />
                 <div className="card overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">

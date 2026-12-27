@@ -113,7 +113,7 @@ class InventoryItemController extends Controller
         return redirect()->route('inventory.items.show', $item)->with('success', 'Item created.');
     }
 
-    public function show(InventoryItem $item): Response
+    public function show(Request $request, InventoryItem $item): Response
     {
         $this->authorize('view', $item);
 
@@ -132,13 +132,19 @@ class InventoryItemController extends Controller
 
         $transactions = \App\Models\StockTransaction::with(['warehouse', 'project', 'createdBy'])
             ->where('inventory_item_id', $item->id)
+            ->when($request->type, fn($q, $t) => $q->where('type', $t))
+            ->when($request->warehouse_id, fn($q, $w) => $q->where('warehouse_id', $w))
+            ->when($request->from, fn($q, $d) => $q->whereDate('transaction_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('transaction_date', '<=', $d))
             ->orderByDesc('transaction_date')->orderByDesc('created_at')->orderByDesc('id')
-            ->paginate(25);
+            ->paginate(25)->withQueryString();
 
         return Inertia::render('Inventory/Items/Show', [
             'item' => $item,
             'stockByWarehouse' => $stockByWarehouse,
             'transactions' => $transactions,
+            'warehouses' => \App\Models\Warehouse::orderBy('name')->get(['id', 'name']),
+            'filters' => $request->only(['type', 'warehouse_id', 'from', 'to']),
         ]);
     }
 

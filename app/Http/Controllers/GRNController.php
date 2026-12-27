@@ -22,10 +22,22 @@ class GRNController extends Controller
         $this->authorize('viewAny', \App\Models\Vendor::class);
 
         $grns = GoodsReceiptNote::with(['purchaseOrder.vendor', 'receivedBy', 'warehouse'])
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('code', 'like', "%{$s}%")
+                ->orWhereHas('purchaseOrder', fn($po) => $po->where('code', 'like', "%{$s}%"))))
+            ->when($request->vendor_id, fn($q, $v) => $q->whereHas('purchaseOrder', fn($po) => $po->where('vendor_id', $v)))
+            ->when($request->warehouse_id, fn($q, $w) => $q->where('warehouse_id', $w))
+            ->when($request->from, fn($q, $d) => $q->whereDate('received_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('received_date', '<=', $d))
             ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(25)->withQueryString();
 
-        return Inertia::render('Procurement/GRN/Index', ['grns' => $grns]);
+        return Inertia::render('Procurement/GRN/Index', [
+            'grns' => $grns,
+            'vendors' => \App\Models\Vendor::orderBy('name')->get(['id', 'name']),
+            'warehouses' => Warehouse::orderBy('name')->get(['id', 'name']),
+            'filters' => $request->only(['search', 'vendor_id', 'warehouse_id', 'from', 'to']),
+        ]);
     }
 
     public function create(Request $request): Response

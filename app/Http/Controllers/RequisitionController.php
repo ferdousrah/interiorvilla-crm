@@ -21,13 +21,20 @@ class RequisitionController extends Controller
 
         $requisitions = PurchaseRequisition::with(['project', 'requestedBy', 'items'])
             ->when($request->status, fn($q, $s) => $q->where('status', $s))
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('code', 'like', "%{$s}%")
+                ->orWhereHas('project', fn($p) => $p->where('name', 'like', "%{$s}%"))))
+            ->when($request->priority, fn($q, $p) => $q->where('priority', $p))
             ->when($request->project_id, fn($q, $p) => $q->where('project_id', $p))
+            ->when($request->from, fn($q, $d) => $q->whereDate('created_at', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('created_at', '<=', $d))
             ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate(25)->withQueryString();
 
         return Inertia::render('Procurement/Requisitions/Index', [
             'requisitions' => $requisitions,
-            'filters' => $request->only(['status', 'project_id']),
+            'filters' => $request->only(['search', 'status', 'priority', 'project_id', 'from', 'to']),
+            'projects' => Project::orderBy('name')->get(['id', 'name']),
         ]);
     }
 

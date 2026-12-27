@@ -1,20 +1,30 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import ReportActions from '@/Components/ReportActions';
 import Badge from '@/Components/Badge';
 import { formatBDT, formatDate } from '@/utils/formatters';
 
-export default function Payables({ purchaseOrders = [], totalPayable = 0 }) {
+export default function Payables({ purchaseOrders = [], totalPayable = 0, filters = {}, vendors = [], projects = [] }) {
     return (
         <AppLayout>
             <Head title="Payables Report" />
             <PageHeader title="Outstanding Payables" back={route('accounts.reports.index')}>
-                <ReportActions />
+                <ReportActions filters={filters} />
             </PageHeader>
             <div className="p-4 sm:p-6">
                 <div className="mb-4 p-3 bg-orange-50 rounded-lg text-sm">
                     Total Outstanding: <strong className="text-orange-700 text-base">{formatBDT(totalPayable ?? 0)}</strong>
+                </div>
+                <div className="mb-4 print:hidden">
+                <FilterBar routeName="accounts.reports.payables" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'PO code…' },
+                    { type: 'select', name: 'vendor_id', placeholder: 'All vendors', options: vendors.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'select', name: 'project_id', placeholder: 'All projects', options: projects.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'date', name: 'from', label: 'From' },
+                    { type: 'date', name: 'to', label: 'To' },
+                ]} />
                 </div>
                 <div className="card overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200">

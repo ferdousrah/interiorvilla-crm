@@ -1,19 +1,20 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { PlusIcon, EyeIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
 
-const STATUS_COLORS = { draft: 'gray', sent: 'info', partial: 'warning', paid: 'success', overdue: 'danger', cancelled: 'danger' };
+const STATUS_COLORS = { draft: 'gray', sent: 'info', partially_paid: 'warning', paid: 'success', overdue: 'danger', cancelled: 'danger' };
 
-export default function InvoicesIndex({ invoices, filters }) {
+export default function InvoicesIndex({ invoices, filters = {}, clients = [], projects = [] }) {
     const [status, setStatus] = useState(filters?.status ?? '');
     function filterStatus(s) {
         setStatus(s);
-        router.get(route('accounts.invoices.index'), { status: s }, { preserveState: true, replace: true });
+        router.get(route('accounts.invoices.index'), { ...filters, status: s }, { preserveState: true, replace: true });
     }
     return (
         <AppLayout>
@@ -23,15 +24,22 @@ export default function InvoicesIndex({ invoices, filters }) {
                     <PlusIcon className="w-4 h-4" /> New Invoice
                 </Link>
             </PageHeader>
-            <div className="p-4 sm:p-6">
-                <div className="flex gap-2 mb-4">
-                    {['', 'draft', 'sent', 'partial', 'paid', 'overdue'].map(s => (
+            <div className="p-4 sm:p-6 space-y-4">
+                <div className="flex flex-wrap gap-2">
+                    {['', 'draft', 'sent', 'partially_paid', 'paid', 'overdue', 'cancelled'].map(s => (
                         <button key={s} onClick={() => filterStatus(s)}
                             className={`px-3 py-1 text-sm rounded-full border ${status === s ? 'bg-primary-600 text-white border-primary-600' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}>
-                            {s || 'All'}
+                            {s ? s.replace('_', ' ') : 'All'}
                         </button>
                     ))}
                 </div>
+                <FilterBar routeName="accounts.invoices.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Invoice code, client…' },
+                    { type: 'select', name: 'client_id', placeholder: 'All clients', options: clients.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'select', name: 'project_id', placeholder: 'All projects', options: projects.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'date', name: 'from', label: 'From' },
+                    { type: 'date', name: 'to', label: 'To' },
+                ]} />
                 <div className="card overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">
@@ -49,7 +57,7 @@ export default function InvoicesIndex({ invoices, filters }) {
                                     <td className="px-4 py-3 text-sm">{formatBDT(inv.grand_total)}</td>
                                     <td className="px-4 py-3 text-sm text-green-700">{formatBDT(inv.paid_amount)}</td>
                                     <td className="px-4 py-3 text-sm font-semibold text-red-600">{formatBDT(inv.balance_due)}</td>
-                                    <td className="px-4 py-3"><Badge variant={STATUS_COLORS[inv.status]}>{inv.status}</Badge></td>
+                                    <td className="px-4 py-3"><Badge variant={STATUS_COLORS[inv.status]}>{inv.status.replace('_', ' ')}</Badge></td>
                                     <td className="px-4 py-3">
                                         <Link href={route('accounts.invoices.show', inv.id)} className="text-gray-400 hover:text-primary-600">
                                             <EyeIcon className="w-4 h-4" />

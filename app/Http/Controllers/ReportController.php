@@ -333,6 +333,14 @@ class ReportController extends Controller
 
         $invoices = Invoice::with(['client', 'lead'])
             ->whereNotIn('status', ['paid', 'cancelled'])
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('code', 'like', "%{$s}%")
+                ->orWhereHas('client', fn($c) => $c->where('name', 'like', "%{$s}%"))
+                ->orWhereHas('lead', fn($l) => $l->where('name', 'like', "%{$s}%"))))
+            ->when($request->due === 'overdue', fn($q) => $q->whereDate('due_date', '<', today()))
+            ->when($request->due === 'not_due', fn($q) => $q->where(fn($q) => $q->whereNull('due_date')->orWhereDate('due_date', '>=', today())))
+            ->when($request->from, fn($q, $d) => $q->whereDate('invoice_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('invoice_date', '<=', $d))
             ->orderBy('due_date')
             ->get()
             ->map(function ($invoice) {
@@ -353,6 +361,7 @@ class ReportController extends Controller
         return $this->render($request, 'Accounts/Reports/Receivables', 'reports.pdf.receivables', [
             'invoices'        => $invoices,
             'totalReceivable' => $totalReceivable,
+            'filters'         => $request->only(['search', 'due', 'from', 'to']),
         ], 'Receivables-' . now()->toDateString());
     }
 
@@ -364,6 +373,11 @@ class ReportController extends Controller
         // Build a per-PO payables list (outstanding = grand_total - allocated vendor_payments)
         $pos = \App\Models\PurchaseOrder::with('vendor')
             ->whereNotIn('status', ['cancelled', 'draft'])
+            ->when($request->search, fn($q, $s) => $q->where('code', 'like', "%{$s}%"))
+            ->when($request->vendor_id, fn($q, $v) => $q->where('vendor_id', $v))
+            ->when($request->project_id, fn($q, $p) => $q->where('project_id', $p))
+            ->when($request->from, fn($q, $d) => $q->whereDate('order_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('order_date', '<=', $d))
             ->orderBy('order_date')
             ->get();
 
@@ -386,6 +400,9 @@ class ReportController extends Controller
         return $this->render($request, 'Accounts/Reports/Payables', 'reports.pdf.payables', [
             'purchaseOrders' => $purchaseOrders,
             'totalPayable'   => $totalPayable,
+            'vendors'        => Vendor::orderBy('name')->get(['id', 'name']),
+            'projects'       => Project::orderBy('name')->get(['id', 'name']),
+            'filters'        => $request->only(['search', 'vendor_id', 'project_id', 'from', 'to']),
         ], 'Payables-' . now()->toDateString());
     }
 

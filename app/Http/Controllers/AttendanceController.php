@@ -16,7 +16,12 @@ class AttendanceController extends Controller
         abort_unless(auth()->user()->hasRole('admin'), 403);
 
         $month = $request->month ?? now()->format('Y-m');
-        $employees = Employee::where('is_active', true)->get();
+        $employees = Employee::where('is_active', true)
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('name', 'like', "%{$s}%")
+                ->orWhere('code', 'like', "%{$s}%")))
+            ->when($request->department, fn($q, $d) => $q->where('department', $d))
+            ->get();
 
         $attendance = Attendance::whereYear('date', substr($month, 0, 4))
             ->whereMonth('date', substr($month, 5, 2))
@@ -27,6 +32,8 @@ class AttendanceController extends Controller
             'employees' => $employees,
             'attendance' => $attendance,
             'month' => $month,
+            'departments' => Employee::where('is_active', true)->whereNotNull('department')->where('department', '!=', '')->distinct()->orderBy('department')->pluck('department'),
+            'filters' => ['month' => $month] + $request->only(['search', 'department']),
         ]);
     }
 

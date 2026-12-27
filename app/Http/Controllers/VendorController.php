@@ -11,10 +11,16 @@ class VendorController extends Controller {
     public function __construct(private CodeGeneratorService $codeGenerator) {}
     public function index(Request $request) {
         $this->authorize('viewAny', Vendor::class);
-        $vendors = Vendor::when($request->search, fn($q,$s)=>$q->where('name','like',"%$s%"))
+        $vendors = Vendor::when($request->search, fn($q,$s)=>$q->where(fn($q)=>$q->where('name','like',"%$s%")->orWhere('code','like',"%$s%")->orWhere('phone','like',"%$s%")->orWhere('email','like',"%$s%")))
             ->when($request->type, fn($q,$t)=>$q->where('type',$t))
+            ->when($request->category, fn($q,$c)=>$q->where('category',$c))
+            ->when($request->filled('is_active'), fn($q)=>$q->where('is_active',$request->boolean('is_active')))
             ->orderBy('code')->paginate(25)->withQueryString();
-        return Inertia::render('Procurement/Vendors/Index', ['vendors'=>$vendors,'filters'=>$request->only(['search','type'])]);
+        return Inertia::render('Procurement/Vendors/Index', [
+            'vendors'=>$vendors,
+            'filters'=>$request->only(['search','type','category','is_active']),
+            'categories'=>Vendor::whereNotNull('category')->where('category','!=','')->distinct()->orderBy('category')->pluck('category'),
+        ]);
     }
     public function create() { $this->authorize('create',Vendor::class); return Inertia::render('Procurement/Vendors/Create',['categories'=>$this->categoryList()]); }
     public function store(Request $request) {

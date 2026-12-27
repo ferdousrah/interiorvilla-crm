@@ -63,6 +63,14 @@ export default function ChartOfAccounts({ groups, accountHeads }) {
         });
     }
 
+    const [filter, setFilter] = useState({ search: '', type: '', active: '' });
+    const filtering = !!(filter.search.trim() || filter.active);
+    const visibleHeads = (accountHeads ?? []).filter(h => {
+        const q = filter.search.trim().toLowerCase();
+        if (q && !`${h.code} ${h.name}`.toLowerCase().includes(q)) return false;
+        return !filter.active || (filter.active === '1') === !!h.is_active;
+    });
+
     const grouped = (groups ?? []).reduce((acc, g) => {
         acc[g.type] = acc[g.type] ?? [];
         acc[g.type].push(g);
@@ -81,10 +89,32 @@ export default function ChartOfAccounts({ groups, accountHeads }) {
                 </button>
             </PageHeader>
             <div className="p-4 sm:p-6 space-y-6">
-                {ACCOUNT_TYPES.map(type => {
+                <div className="card p-3 flex flex-wrap items-center gap-2">
+                    <input type="search" className="form-input text-sm py-2 w-56" placeholder="Code or account name…"
+                        value={filter.search} onChange={e => setFilter(f => ({ ...f, search: e.target.value }))} />
+                    <select className="form-input text-sm py-2 w-auto capitalize" value={filter.type}
+                        onChange={e => setFilter(f => ({ ...f, type: e.target.value }))}>
+                        <option value="">All types</option>
+                        {ACCOUNT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                    </select>
+                    <select className="form-input text-sm py-2 w-auto" value={filter.active}
+                        onChange={e => setFilter(f => ({ ...f, active: e.target.value }))}>
+                        <option value="">All statuses</option>
+                        <option value="1">Active</option>
+                        <option value="0">Inactive</option>
+                    </select>
+                    {(filtering || filter.type) && (
+                        <button type="button" className="btn text-sm text-gray-500"
+                            onClick={() => setFilter({ search: '', type: '', active: '' })}>Clear</button>
+                    )}
+                </div>
+                {filtering && !visibleHeads.some(h => !filter.type || (grouped[filter.type] ?? []).some(g => g.id === h.group_id)) && (
+                    <p className="text-center text-sm text-gray-400 py-8">No accounts found.</p>
+                )}
+                {ACCOUNT_TYPES.filter(t => !filter.type || t === filter.type).map(type => {
                     const typeGroups = grouped[type] ?? [];
-                    const typeHeads = (accountHeads ?? []).filter(h => typeGroups.some(g => g.id === h.group_id));
-                    if (typeHeads.length === 0 && typeGroups.length === 0) return null;
+                    const typeHeads = visibleHeads.filter(h => typeGroups.some(g => g.id === h.group_id));
+                    if (typeHeads.length === 0 && (filtering || typeGroups.length === 0)) return null;
                     return (
                         <div key={type}>
                             <h3 className="text-sm font-bold uppercase text-gray-500 mb-2 capitalize">{type}</h3>

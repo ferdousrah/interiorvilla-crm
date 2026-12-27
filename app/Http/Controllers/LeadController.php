@@ -278,10 +278,20 @@ class LeadController extends Controller
             });
         }
 
-        $leads = $query->orderBy('follow_up_at')->orderBy('id')->paginate(25);
+        $query->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('name', 'like', "%{$s}%")
+                ->orWhere('phone', 'like', "%{$s}%")))
+            ->when($request->status, fn($q, $s) => $q->where('status', $s))
+            ->when($request->assigned_to, fn($q, $a) => $q->where('assigned_to', $a))
+            ->when($request->from, fn($q, $d) => $q->whereDate('follow_up_at', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('follow_up_at', '<=', $d));
+
+        $leads = $query->orderBy('follow_up_at')->orderBy('id')->paginate(25)->withQueryString();
 
         return Inertia::render('CRM/FollowUps', [
             'leads' => $leads,
+            'users' => User::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'filters' => $request->only(['search', 'status', 'assigned_to', 'from', 'to']),
         ]);
     }
 

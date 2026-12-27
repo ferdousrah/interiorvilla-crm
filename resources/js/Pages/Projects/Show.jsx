@@ -8,7 +8,7 @@ import { PencilIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
 
 const TASK_STATUSES = ['todo', 'in_progress', 'review', 'done'];
-const STATUS_COLORS = { planning: 'gray', in_progress: 'info', on_hold: 'warning', completed: 'success', cancelled: 'danger' };
+const STATUS_COLORS = { survey: 'gray', planning: 'gray', design: 'info', execution: 'info', finishing: 'info', handover: 'success', on_hold: 'warning', completed: 'success', cancelled: 'danger' };
 const TASK_COLORS = { todo: 'gray', in_progress: 'info', review: 'warning', done: 'success' };
 
 function TaskForm({ project, onClose }) {

@@ -29,6 +29,13 @@ class MyExpensesController extends Controller
             ->where('submitted_by', $user->id)
             ->when($request->status, fn($q, $s) => $q->where('status', $s))
             ->when($request->project_id, fn($q, $p) => $q->where('project_id', $p))
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('code', 'like', "%{$s}%")
+                ->orWhere('description', 'like', "%{$s}%")
+                ->orWhere('reference', 'like', "%{$s}%")))
+            ->when($request->expense_category_id, fn($q, $c) => $q->where('expense_category_id', $c))
+            ->when($request->from, fn($q, $d) => $q->whereDate('expense_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('expense_date', '<=', $d))
             ->orderByRaw("FIELD(status, 'pending', 'rejected', 'approved')")
             ->orderByDesc('expense_date');
 
@@ -41,7 +48,9 @@ class MyExpensesController extends Controller
 
         return Inertia::render('MyExpenses/Index', [
             'expenses' => $expenses,
-            'filters'  => $request->only(['status', 'project_id']),
+            'filters'  => $request->only(['search', 'status', 'project_id', 'expense_category_id', 'from', 'to']),
+            // Every project they have expenses on, including finished ones
+            'filterProjects' => Project::whereIn('id', Expense::where('submitted_by', $user->id)->select('project_id'))->orderBy('name')->get(['id', 'name']),
             'counts'   => [
                 'pending'  => (int) ($counts['pending']  ?? 0),
                 'approved' => (int) ($counts['approved'] ?? 0),

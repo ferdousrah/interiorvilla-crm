@@ -1,12 +1,13 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { formatDate } from '@/utils/formatters';
 import { PlusIcon, EyeIcon } from '@heroicons/react/24/outline';
 
-export default function GRNIndex({ grns }) {
+export default function GRNIndex({ grns, filters = {}, vendors = [], warehouses = [] }) {
     return (
         <AppLayout>
             <Head title="Goods Received Notes" />
@@ -15,7 +16,14 @@ export default function GRNIndex({ grns }) {
                     <PlusIcon className="w-4 h-4" /> New GRN
                 </Link>
             </PageHeader>
-            <div className="p-4 sm:p-6">
+            <div className="p-4 sm:p-6 space-y-4">
+                <FilterBar routeName="procurement.grn.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'GRN or PO code…' },
+                    { type: 'select', name: 'vendor_id', placeholder: 'All vendors', options: vendors.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'select', name: 'warehouse_id', placeholder: 'All warehouses', options: warehouses.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'date', name: 'from', label: 'From' },
+                    { type: 'date', name: 'to', label: 'To' },
+                ]} />
                 <div className="card overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">

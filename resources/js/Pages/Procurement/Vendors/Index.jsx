@@ -1,11 +1,12 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import { PlusIcon, EyeIcon, PencilIcon } from '@heroicons/react/24/outline';
 import Badge from '@/Components/Badge';
 import Pagination from '@/Components/Pagination';
 
-export default function VendorsIndex({ vendors }) {
+export default function VendorsIndex({ vendors, filters = {}, categories = [] }) {
     return (
         <AppLayout>
             <Head title="Vendors" />
@@ -14,7 +15,13 @@ export default function VendorsIndex({ vendors }) {
                     <PlusIcon className="w-4 h-4" /> New Vendor
                 </Link>
             </PageHeader>
-            <div className="p-4 sm:p-6">
+            <div className="p-4 sm:p-6 space-y-4">
+                <FilterBar routeName="procurement.vendors.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Name, code, phone, email…' },
+                    { type: 'select', name: 'category', placeholder: 'All categories', options: categories.map(c => ({ value: c, label: c })) },
+                    { type: 'select', name: 'type', placeholder: 'All types', options: [{ value: 'supplier', label: 'Supplier' }, { value: 'subcontractor', label: 'Subcontractor' }, { value: 'both', label: 'Both' }] },
+                    { type: 'select', name: 'is_active', placeholder: 'All statuses', options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
+                ]} />
                 <div className="card overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">

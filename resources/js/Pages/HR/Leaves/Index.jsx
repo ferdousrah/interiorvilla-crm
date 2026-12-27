@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Badge from '@/Components/Badge';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import { PlusIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
@@ -11,15 +12,9 @@ function formatDate(d) {
     return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-export default function LeavesIndex({ leaves, isManager, leaveTypes, employees, filters }) {
-    const [status, setStatus] = useState(filters?.status ?? '');
-    const [employeeId, setEmployeeId] = useState(filters?.employee_id ?? '');
+export default function LeavesIndex({ leaves, isManager, leaveTypes = [], employees = [], filters = {} }) {
     const [confirm, setConfirm] = useState(null); // { type: 'approve'|'reject', leave }
     const [rejectNote, setRejectNote] = useState('');
-
-    function applyFilters() {
-        router.get(route('hr.leaves.index'), { status, employee_id: employeeId }, { preserveState: true, replace: true });
-    }
 
     function approve(leave) {
         router.patch(route('hr.leaves.approve', leave.id));
@@ -41,36 +36,12 @@ export default function LeavesIndex({ leaves, isManager, leaveTypes, employees, 
                 </Link>
             </PageHeader>
 
-            <div className="p-4 sm:p-6">
-                {/* Filters */}
-                <div className="flex flex-wrap gap-3 mb-4">
-                    <select
-                        className="form-input w-40"
-                        value={status}
-                        onChange={e => setStatus(e.target.value)}
-                    >
-                        <option value="">All Statuses</option>
-                        {['pending', 'approved', 'rejected', 'cancelled'].map(s => (
-                            <option key={s} value={s} className="capitalize">{s}</option>
-                        ))}
-                    </select>
-                    {isManager && (
-                        <select
-                            className="form-input w-52"
-                            value={employeeId}
-                            onChange={e => setEmployeeId(e.target.value)}
-                        >
-                            <option value="">All Employees</option>
-                            {employees.map(e => (
-                                <option key={e.id} value={e.id}>{e.name} ({e.code})</option>
-                            ))}
-                        </select>
-                    )}
-                    <button onClick={applyFilters} className="btn btn-secondary">Filter</button>
-                    {(status || employeeId) && (
-                        <button onClick={() => { setStatus(''); setEmployeeId(''); router.get(route('hr.leaves.index')); }} className="btn">Clear</button>
-                    )}
-                </div>
+            <div className="p-4 sm:p-6 space-y-4">
+                <FilterBar routeName="hr.leaves.index" filters={filters} fields={[
+                    ...(isManager ? [{ type: 'select', name: 'employee_id', placeholder: 'All employees', options: employees.map(e => ({ value: e.id, label: `${e.name} (${e.code})` })) }] : []),
+                    { type: 'select', name: 'leave_type_id', placeholder: 'All leave types', options: leaveTypes.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'select', name: 'status', placeholder: 'All statuses', options: [{ value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }, { value: 'rejected', label: 'Rejected' }, { value: 'cancelled', label: 'Cancelled' }] },
+                ]} />
 
                 <div className="card overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200">

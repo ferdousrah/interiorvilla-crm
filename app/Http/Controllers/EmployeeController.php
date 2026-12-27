@@ -19,6 +19,11 @@ class EmployeeController extends Controller
         $this->authorize('viewAny', Employee::class);
 
         $employees = Employee::with('user')
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('name', 'like', "%{$s}%")
+                ->orWhere('code', 'like', "%{$s}%")
+                ->orWhere('phone', 'like', "%{$s}%")
+                ->orWhere('designation', 'like', "%{$s}%")))
             ->when($request->department, fn($q, $d) => $q->where('department', $d))
             ->when($request->employment_type, fn($q, $t) => $q->where('employment_type', $t))
             ->when($request->filled('is_active'), fn($q) => $q->where('is_active', $request->boolean('is_active')))
@@ -27,7 +32,8 @@ class EmployeeController extends Controller
 
         return Inertia::render('HR/Employees/Index', [
             'employees' => $employees,
-            'filters' => $request->only(['department', 'employment_type', 'is_active']),
+            'filters' => $request->only(['search', 'department', 'employment_type', 'is_active']),
+            'departments' => Employee::whereNotNull('department')->where('department', '!=', '')->distinct()->orderBy('department')->pluck('department'),
         ]);
     }
 

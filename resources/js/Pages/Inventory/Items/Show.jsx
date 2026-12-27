@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { formatDate } from '@/utils/formatters';
@@ -17,7 +18,7 @@ const STOCK_STATUS = {
     ok:  { label: 'In Stock',     cls: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: CheckCircleIcon, valueCls: 'text-emerald-700' },
 };
 
-export default function InventoryItemShow({ item, transactions: page }) {
+export default function InventoryItemShow({ item, transactions: page, filters = {}, warehouses = [] }) {
     const transactions = page?.data ?? [];
     const statusKey = item.stock_status ?? 'ok';
     const status = STOCK_STATUS[statusKey];
@@ -70,7 +71,15 @@ export default function InventoryItemShow({ item, transactions: page }) {
                 <div className="col-span-2">
                     <div className="card p-4">
                         <h3 className="text-xs font-semibold text-gray-500 uppercase mb-3">Stock Transactions</h3>
-                        {transactions.length === 0 ? <p className="text-sm text-gray-400">No transactions yet.</p> : (
+                        <div className="mb-3">
+                        <FilterBar routeName="inventory.items.show" routeParams={item.id} filters={filters} fields={[
+                    { type: 'select', name: 'type', placeholder: 'All types', options: [{ value: 'opening', label: 'Opening' }, { value: 'purchase', label: 'Purchase' }, { value: 'project_issue', label: 'Project issue' }, { value: 'return_from_project', label: 'Return from project' }, { value: 'transfer_in', label: 'Transfer in' }, { value: 'transfer_out', label: 'Transfer out' }, { value: 'adjustment', label: 'Adjustment' }, { value: 'damage', label: 'Damage' }, { value: 'waste', label: 'Waste' }] },
+                    { type: 'select', name: 'warehouse_id', placeholder: 'All warehouses', options: warehouses.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'date', name: 'from', label: 'From' },
+                    { type: 'date', name: 'to', label: 'To' },
+                ]} />
+                        </div>
+                        {transactions.length === 0 ? <p className="text-sm text-gray-400">No transactions found.</p> : (
                             <table className="min-w-full text-sm divide-y divide-gray-100">
                                 <thead><tr className="text-xs text-gray-500">
                                     <th className="text-left pb-2">Date</th>

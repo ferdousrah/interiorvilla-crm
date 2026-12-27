@@ -39,13 +39,18 @@ class StockTransactionController extends Controller
         return back()->with('success', 'Stock transaction recorded.');
     }
 
-    public function issueForm(): Response
+    public function issueForm(Request $request): Response
     {
         $this->authorize('create', InventoryItem::class);
 
         // Recent project-issue transactions (negative-quantity rows)
         $recent = StockTransaction::with(['inventoryItem:id,code,name,unit', 'warehouse:id,name', 'project:id,code,name', 'createdBy:id,name'])
             ->where('type', 'project_issue')
+            ->when($request->item_id, fn($q, $i) => $q->where('inventory_item_id', $i))
+            ->when($request->warehouse_id, fn($q, $w) => $q->where('warehouse_id', $w))
+            ->when($request->project_id, fn($q, $p) => $q->where('project_id', $p))
+            ->when($request->from, fn($q, $d) => $q->whereDate('transaction_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('transaction_date', '<=', $d))
             ->orderByDesc('transaction_date')
             ->orderByDesc('created_at')
             ->limit(50)
@@ -71,6 +76,7 @@ class StockTransactionController extends Controller
             'warehouses' => Warehouse::where('is_active', true)->get(),
             'items'      => InventoryItem::where('is_active', true)->select('id', 'name', 'code', 'unit')->get(),
             'history'    => $recent,
+            'filters'    => $request->only(['item_id', 'warehouse_id', 'project_id', 'from', 'to']),
         ]);
     }
 
@@ -117,11 +123,15 @@ class StockTransactionController extends Controller
         return redirect()->route('inventory.issue')->with('success', 'Items issued to project.');
     }
 
-    public function adjustmentForm(): Response
+    public function adjustmentForm(Request $request): Response
     {
         $this->authorize('create', InventoryItem::class);
 
         $recent = StockAdjustment::with(['inventoryItem:id,code,name,unit', 'warehouse:id,name', 'adjustedBy:id,name'])
+            ->when($request->item_id, fn($q, $i) => $q->where('inventory_item_id', $i))
+            ->when($request->warehouse_id, fn($q, $w) => $q->where('warehouse_id', $w))
+            ->when($request->from, fn($q, $d) => $q->whereDate('adjustment_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('adjustment_date', '<=', $d))
             ->orderByDesc('adjustment_date')
             ->orderByDesc('created_at')
             ->limit(50)
@@ -147,6 +157,7 @@ class StockTransactionController extends Controller
             'warehouses' => Warehouse::where('is_active', true)->get(),
             'items'      => InventoryItem::where('is_active', true)->select('id', 'name', 'code', 'unit')->get(),
             'history'    => $recent,
+            'filters'    => $request->only(['item_id', 'warehouse_id', 'from', 'to']),
         ]);
     }
 

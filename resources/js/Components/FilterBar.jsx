@@ -7,16 +7,18 @@ import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
  * the search box applies on Enter. Filters owned by the page itself (e.g. a
  * status picked from cards) are passed through `filters` and left untouched.
  *
+ * `routeParams` is for routes that need one, e.g. an item id.
+ *
  * fields: [{ type: 'search' | 'select' | 'date', name, placeholder?, label?, options?: [{ value, label }] }]
  */
-export default function FilterBar({ routeName, filters = {}, fields = [] }) {
+export default function FilterBar({ routeName, routeParams, filters = {}, fields = [] }) {
     const names = fields.map(f => f.name);
     const [values, setValues] = useState(() => Object.fromEntries(names.map(n => [n, filters[n] ?? ''])));
 
     function apply(next) {
         const params = { ...filters, ...next };
         Object.keys(params).forEach(k => { if (params[k] === '' || params[k] == null) delete params[k]; });
-        router.get(route(routeName), params, { preserveState: true, preserveScroll: true, replace: true });
+        router.get(route(routeName, routeParams), params, { preserveState: true, preserveScroll: true, replace: true });
     }
 
     function change(name, value, applyNow) {

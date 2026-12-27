@@ -1,19 +1,14 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
-import { MagnifyingGlassIcon, PlusIcon, EyeIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
+import FilterBar from '@/Components/FilterBar';
+import { PlusIcon, EyeIcon, PencilIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import Badge from '@/Components/Badge';
 
-export default function ClientsIndex({ clients, filters }) {
-    const [search, setSearch] = useState(filters?.search ?? '');
+export default function ClientsIndex({ clients, filters = {} }) {
     const [deleteTarget, setDeleteTarget] = useState(null);
-
-    function handleSearch(e) {
-        e.preventDefault();
-        router.get(route('clients.index'), { search }, { preserveState: true, replace: true });
-    }
 
     function handleDelete() {
         router.delete(route('clients.destroy', deleteTarget), { onFinish: () => setDeleteTarget(null) });
@@ -28,19 +23,12 @@ export default function ClientsIndex({ clients, filters }) {
                 </Link>
             </PageHeader>
 
-            <div className="p-4 sm:p-6">
-                <form onSubmit={handleSearch} className="mb-4 flex gap-2 max-w-sm">
-                    <input
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                        placeholder="Search clients..."
-                        className="form-input flex-1"
-                    />
-                    <button type="submit" className="btn btn-primary px-3">
-                        <MagnifyingGlassIcon className="w-4 h-4" />
-                    </button>
-                </form>
-
+            <div className="p-4 sm:p-6 space-y-4">
+                <FilterBar routeName="clients.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Name, phone, email, company…' },
+                    { type: 'select', name: 'type', placeholder: 'All types', options: [{ value: 'individual', label: 'Individual' }, { value: 'corporate', label: 'Corporate' }] },
+                    { type: 'select', name: 'is_active', placeholder: 'All statuses', options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
+                ]} />
                 <div className="card overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">

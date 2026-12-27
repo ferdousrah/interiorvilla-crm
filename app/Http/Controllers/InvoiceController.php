@@ -189,7 +189,17 @@ class InvoiceController extends Controller
         $this->authorize('viewAny', Invoice::class);
 
         $invoices = Invoice::with(['client', 'lead', 'project'])
-            ->when($request->status, fn($q, $s) => $q->where('status', $s))
+            ->when($request->status, fn($q, $s) => $s === 'overdue'
+                // Nothing stores "overdue", so it means unpaid and past the due date
+                ? $q->whereNotIn('status', ['draft', 'paid', 'cancelled'])->whereDate('due_date', '<', today())
+                : $q->where('status', $s))
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('code', 'like', "%{$s}%")
+                ->orWhereHas('client', fn($c) => $c->where('name', 'like', "%{$s}%"))
+                ->orWhereHas('lead', fn($l) => $l->where('name', 'like', "%{$s}%"))))
+            ->when($request->project_id, fn($q, $p) => $q->where('project_id', $p))
+            ->when($request->from, fn($q, $d) => $q->whereDate('invoice_date', '>=', $d))
+            ->when($request->to, fn($q, $d) => $q->whereDate('invoice_date', '<=', $d))
             ->when($request->client_id, fn($q, $c) => $q->where('client_id', $c))
             ->when($request->lead_id, fn($q, $l) => $q->where('lead_id', $l))
             ->orderByDesc('invoice_date')->orderByDesc('id')
@@ -197,7 +207,9 @@ class InvoiceController extends Controller
 
         return Inertia::render('Accounts/Invoices/Index', [
             'invoices' => $invoices,
-            'filters' => $request->only(['status', 'client_id', 'lead_id', 'project_id']),
+            'filters' => $request->only(['search', 'status', 'client_id', 'lead_id', 'project_id', 'from', 'to']),
+            'clients' => Client::orderBy('name')->get(['id', 'name']),
+            'projects' => Project::orderBy('name')->get(['id', 'name']),
         ]);
     }
 

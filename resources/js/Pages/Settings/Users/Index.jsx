@@ -2,18 +2,13 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Badge from '@/Components/Badge';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import { PlusIcon, PencilIcon, KeyIcon, PowerIcon } from '@heroicons/react/24/outline';
 
-export default function UsersIndex({ users, filters }) {
-    const [search, setSearch] = useState(filters?.search ?? '');
+export default function UsersIndex({ users, filters = {}, roles = [] }) {
     const [confirm, setConfirm] = useState(null); // { type, user }
-
-    function handleSearch(e) {
-        e.preventDefault();
-        router.get(route('settings.users.index'), { search }, { preserveState: true, replace: true });
-    }
 
     function toggleActive(user) {
         router.patch(route('settings.users.activate', user.id));
@@ -30,22 +25,12 @@ export default function UsersIndex({ users, filters }) {
                 </Link>
             </PageHeader>
 
-            <div className="p-4 sm:p-6">
-                <form onSubmit={handleSearch} className="mb-4 flex gap-3">
-                    <input
-                        className="form-input w-64"
-                        placeholder="Search name or email…"
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                    />
-                    <button type="submit" className="btn btn-secondary">Search</button>
-                    {search && (
-                        <button type="button" className="btn" onClick={() => { setSearch(''); router.get(route('settings.users.index')); }}>
-                            Clear
-                        </button>
-                    )}
-                </form>
-
+            <div className="p-4 sm:p-6 space-y-4">
+                <FilterBar routeName="settings.users.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Name or email…' },
+                    { type: 'select', name: 'role', placeholder: 'All roles', options: roles.map(r => ({ value: r, label: r.replace(/_/g, ' ') })) },
+                    { type: 'select', name: 'is_active', placeholder: 'All statuses', options: [{ value: '1', label: 'Active' }, { value: '0', label: 'Inactive' }] },
+                ]} />
                 <div className="card overflow-hidden">
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">

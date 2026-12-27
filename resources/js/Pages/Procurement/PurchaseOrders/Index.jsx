@@ -1,11 +1,12 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Pagination from '@/Components/Pagination';
 import { formatDate, formatBDT } from '@/utils/formatters';
 import { PlusIcon, EyeIcon } from '@heroicons/react/24/outline';
 
-export default function PurchasesIndex({ purchaseOrders }) {
+export default function PurchasesIndex({ purchaseOrders, filters = {}, vendors = [], projects = [] }) {
     const rows = purchaseOrders.data ?? purchaseOrders;
     const total = purchaseOrders.total ?? rows.length;
 
@@ -17,7 +18,15 @@ export default function PurchasesIndex({ purchaseOrders }) {
                     <PlusIcon className="w-4 h-4" /> New Purchase
                 </Link>
             </PageHeader>
-            <div className="p-4 sm:p-6">
+            <div className="p-4 sm:p-6 space-y-4">
+                <FilterBar routeName="procurement.purchase-orders.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Code, vendor, project…' },
+                    { type: 'select', name: 'vendor_id', placeholder: 'All vendors', options: vendors.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'select', name: 'project_id', placeholder: 'All projects', options: projects.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'select', name: 'delivery_type', placeholder: 'Delivered to: all', options: [{ value: 'stock', label: 'Warehouse' }, { value: 'site', label: 'Site' }] },
+                    { type: 'date', name: 'from', label: 'From' },
+                    { type: 'date', name: 'to', label: 'To' },
+                ]} />
                 <div className="card overflow-x-auto">
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">

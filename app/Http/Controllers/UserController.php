@@ -18,13 +18,16 @@ class UserController extends Controller
         $this->authorize('viewAny', User::class);
 
         $users = User::with('roles')
-            ->when($request->search, fn($q, $s) => $q->where('name', 'like', "%$s%")->orWhere('email', 'like', "%$s%"))
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q->where('name', 'like', "%$s%")->orWhere('email', 'like', "%$s%")))
+            ->when($request->role, fn($q, $r) => $q->whereHas('roles', fn($q) => $q->where('name', $r)))
+            ->when($request->filled('is_active'), fn($q) => $q->where('is_active', $request->boolean('is_active')))
             ->orderByDesc('created_at')
             ->paginate(25)->withQueryString();
 
         return Inertia::render('Settings/Users/Index', [
             'users' => $users,
-            'filters' => $request->only(['search']),
+            'filters' => $request->only(['search', 'role', 'is_active']),
+            'roles' => \Spatie\Permission\Models\Role::orderBy('name')->pluck('name'),
         ]);
     }
 

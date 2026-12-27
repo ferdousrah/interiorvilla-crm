@@ -1,10 +1,11 @@
 import { Head, useForm } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import FormField from '@/Components/FormField';
 import { formatDate } from '@/utils/formatters';
 
-export default function InventoryAdjustments({ items = [], warehouses = [], history = [] }) {
+export default function InventoryAdjustments({ items = [], warehouses = [], history = [], filters = {} }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         inventory_item_id: '',
         warehouse_id: warehouses[0]?.id ?? '',
@@ -76,7 +77,15 @@ export default function InventoryAdjustments({ items = [], warehouses = [], hist
                 </form>
 
                 {/* Recent adjustments history */}
-                <div className="card mt-6 overflow-hidden">
+                <div className="mt-6">
+                <FilterBar routeName="inventory.adjustments" filters={filters} fields={[
+                    { type: 'select', name: 'item_id', placeholder: 'All items', options: items.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'select', name: 'warehouse_id', placeholder: 'All warehouses', options: warehouses.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'date', name: 'from', label: 'From' },
+                    { type: 'date', name: 'to', label: 'To' },
+                ]} />
+                </div>
+                <div className="card mt-4 overflow-hidden">
                     <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
                         <h3 className="text-sm font-bold text-gray-900">Recent Adjustments</h3>
                         <span className="text-xs text-gray-500">Last {history.length} entries</span>

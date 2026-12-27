@@ -27,6 +27,8 @@ class LeaveController extends Controller
         }
 
         $leaves = $query->when($request->status, fn($q, $s) => $q->where('status', $s))
+            ->when($isManager && $request->employee_id, fn($q) => $q->where('employee_id', $request->employee_id))
+            ->when($request->leave_type_id, fn($q, $t) => $q->where('leave_type_id', $t))
             ->orderByDesc('created_at')
             ->paginate(25)->withQueryString();
 
@@ -35,7 +37,7 @@ class LeaveController extends Controller
             'isManager' => $isManager,
             'leaveTypes' => LeaveType::all(),
             'employees' => $isManager ? Employee::where('is_active', true)->select('id', 'name', 'code')->get() : [],
-            'filters' => $request->only(['status', 'employee_id']),
+            'filters' => $request->only(['status', 'employee_id', 'leave_type_id']),
         ]);
     }
 

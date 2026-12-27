@@ -1,12 +1,13 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { formatDate } from '@/utils/formatters';
 import { CheckIcon } from '@heroicons/react/24/outline';
 
-export default function FollowUps({ leads }) {
+export default function FollowUps({ leads, filters = {}, users = [] }) {
     const items = leads?.data ?? leads ?? [];
 
     function markDone(leadId) {
@@ -19,7 +20,14 @@ export default function FollowUps({ leads }) {
             <PageHeader title="Pending Follow-ups" back={route('crm.index')}>
                 <Link href={route('crm.leads.create')} className="btn btn-primary">New Lead</Link>
             </PageHeader>
-            <div className="p-4 sm:p-6">
+            <div className="p-4 sm:p-6 space-y-4">
+                <FilterBar routeName="crm.follow-ups" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Name, phone…' },
+                    { type: 'select', name: 'status', placeholder: 'All statuses', options: [{ value: 'new', label: 'New' }, { value: 'contacted', label: 'Meeting' }, { value: 'qualified', label: 'Qualified' }, { value: 'proposal_sent', label: 'Proposal sent' }] },
+                    { type: 'select', name: 'assigned_to', placeholder: 'Assigned to: all', options: users.map(o => ({ value: o.id, label: o.name })) },
+                    { type: 'date', name: 'from', label: 'From' },
+                    { type: 'date', name: 'to', label: 'To' },
+                ]} />
                 <div className="card divide-y divide-gray-100">
                     {items.length === 0 && (
                         <p className="p-8 text-center text-gray-400">No pending follow-ups.</p>

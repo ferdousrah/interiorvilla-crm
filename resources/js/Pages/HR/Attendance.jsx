@@ -2,6 +2,7 @@ import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Modal from '@/Components/Modal';
 import FormField from '@/Components/FormField';
 
@@ -20,7 +21,7 @@ const STATUS_ABBR = {
     present: 'P', absent: 'A', half_day: 'H', on_leave: 'L', holiday: 'Ho', off: '—',
 };
 
-export default function Attendance({ employees, attendance, month }) {
+export default function Attendance({ employees, attendance, month, filters = {}, departments = [] }) {
     const [currentMonth, setCurrentMonth] = useState(month);
     const [modal, setModal] = useState(null); // { employee, day }
     const [form, setForm] = useState({ status: 'present', check_in: '', check_out: '', notes: '' });
@@ -29,7 +30,9 @@ export default function Attendance({ employees, attendance, month }) {
     // Bulk
     const [bulkDate, setBulkDate] = useState('');
     const [bulkStatus, setBulkStatus] = useState('present');
-    const [selectedEmps, setSelectedEmps] = useState([]);
+    const [checkedEmps, setSelectedEmps] = useState([]);
+    // Only rows the filter still shows count, so bulk marking never touches a hidden employee
+    const selectedEmps = checkedEmps.filter(id => employees.some(e => e.id === id));
 
     const [year, m] = currentMonth.split('-').map(Number);
     const daysInMonth = new Date(year, m, 0).getDate();
@@ -58,7 +61,7 @@ export default function Attendance({ employees, attendance, month }) {
     }
 
     function loadMonth(mo) {
-        router.get(route('hr.attendance.index'), { month: mo }, { preserveState: false });
+        router.get(route('hr.attendance.index'), { ...filters, month: mo }, { preserveState: false });
     }
 
     function openCell(employee, day) {
@@ -153,6 +156,11 @@ export default function Attendance({ employees, attendance, month }) {
                     </div>
                 </div>
 
+                <FilterBar routeName="hr.attendance.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Employee name, code…' },
+                    { type: 'select', name: 'department', placeholder: 'All departments', options: departments.map(d => ({ value: d, label: d })) },
+                ]} />
+
                 {/* Attendance grid */}
                 <div className="card overflow-auto">
                     <table className="min-w-full text-xs">
@@ -215,7 +223,7 @@ export default function Attendance({ employees, attendance, month }) {
                                 );
                             })}
                             {employees.length === 0 && (
-                                <tr><td colSpan={days.length + 6} className="px-4 py-8 text-center text-gray-400">No active employees.</td></tr>
+                                <tr><td colSpan={days.length + 6} className="px-4 py-8 text-center text-gray-400">No employees found.</td></tr>
                             )}
                         </tbody>
                     </table>

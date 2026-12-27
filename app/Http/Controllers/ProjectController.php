@@ -22,6 +22,10 @@ class ProjectController extends Controller
 
         $projects = Project::with(['client', 'siteEngineer', 'phases'])
             ->when($request->status, fn($q, $s) => $q->where('status', $s))
+            ->when($request->search, fn($q, $s) => $q->where(fn($q) => $q
+                ->where('name', 'like', "%{$s}%")
+                ->orWhere('code', 'like', "%{$s}%")
+                ->orWhereHas('client', fn($c) => $c->where('name', 'like', "%{$s}%"))))
             ->when($request->type, fn($q, $t) => $q->where('type', $t))
             ->when($request->site_engineer, fn($q, $se) => $q->where('site_engineer_id', $se))
             ->orderByDesc('created_at')->orderByDesc('id')
@@ -33,7 +37,7 @@ class ProjectController extends Controller
         return Inertia::render('Projects/Index', [
             'projects' => $projects,
             'managers' => $managers,
-            'filters' => $request->only(['status', 'type', 'site_engineer']),
+            'filters' => $request->only(['search', 'status', 'type', 'site_engineer']),
         ]);
     }
 

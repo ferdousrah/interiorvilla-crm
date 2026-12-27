@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Pagination from '@/Components/Pagination';
 import Badge from '@/Components/Badge';
 import { formatBDT, formatDate } from '@/utils/formatters';
@@ -8,18 +9,18 @@ import { PlusIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
 
 const STATUS_COLORS = {
-    planning: 'gray', in_progress: 'info', on_hold: 'warning', completed: 'success', cancelled: 'danger',
+    survey: 'gray', planning: 'gray', design: 'info', execution: 'info', finishing: 'info', handover: 'success', on_hold: 'warning', completed: 'success', cancelled: 'danger',
 };
 
-export default function ProjectsIndex({ projects, filters }) {
+export default function ProjectsIndex({ projects, filters = {}, managers = [] }) {
     const [status, setStatus] = useState(filters?.status ?? '');
 
     function filterByStatus(s) {
         setStatus(s);
-        router.get(route('projects.index'), { status: s }, { preserveState: true, replace: true });
+        router.get(route('projects.index'), { ...filters, status: s }, { preserveState: true, replace: true });
     }
 
-    const allStatuses = ['', 'planning', 'in_progress', 'on_hold', 'completed', 'cancelled'];
+    const allStatuses = ['', 'survey', 'planning', 'design', 'execution', 'finishing', 'handover', 'completed', 'on_hold', 'cancelled'];
 
     return (
         <AppLayout>
@@ -30,8 +31,8 @@ export default function ProjectsIndex({ projects, filters }) {
                 </Link>
             </PageHeader>
 
-            <div className="p-4 sm:p-6">
-                <div className="flex gap-2 mb-4 flex-wrap">
+            <div className="p-4 sm:p-6 space-y-4">
+                <div className="flex gap-2 flex-wrap">
                     {allStatuses.map(s => (
                         <button key={s} onClick={() => filterByStatus(s)}
                             className={`px-3 py-1 text-sm rounded-full border ${status === s ? 'bg-primary-600 text-white border-primary-600' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}>
@@ -39,6 +40,12 @@ export default function ProjectsIndex({ projects, filters }) {
                         </button>
                     ))}
                 </div>
+
+                <FilterBar routeName="projects.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Name, code, client…' },
+                    { type: 'select', name: 'type', placeholder: 'All types', options: [{ value: 'residential', label: 'Residential' }, { value: 'commercial', label: 'Commercial' }, { value: 'office', label: 'Office' }, { value: 'retail', label: 'Retail' }, { value: 'restaurant', label: 'Restaurant' }, { value: 'hospital', label: 'Hospital' }, { value: 'other', label: 'Other' }] },
+                    { type: 'select', name: 'site_engineer', placeholder: 'All site engineers', options: managers.map(o => ({ value: o.id, label: o.name })) },
+                ]} />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {(projects.data ?? projects).map(project => (

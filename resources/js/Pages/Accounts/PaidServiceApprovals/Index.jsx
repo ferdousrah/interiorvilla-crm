@@ -2,6 +2,7 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import PageHeader from '@/Components/PageHeader';
+import FilterBar from '@/Components/FilterBar';
 import Modal from '@/Components/Modal';
 import Badge from '@/Components/Badge';
 import { formatDate } from '@/utils/formatters';
@@ -19,7 +20,7 @@ const TABS = [
     { key: 'rejected', label: 'Rejected', color: 'text-red-700 border-red-500' },
 ];
 
-export default function PaidServiceApprovalsIndex({ submissions, counts, filters }) {
+export default function PaidServiceApprovalsIndex({ submissions, counts, filters = {} }) {
     const items   = submissions?.data ?? [];
     const status  = filters?.status ?? 'pending';
     const [reviewModal, setReviewModal] = useState(null); // { submission, mode: 'reject' }
@@ -27,7 +28,7 @@ export default function PaidServiceApprovalsIndex({ submissions, counts, filters
     const rejectForm = useForm({ review_notes: '' });
 
     function setTab(s) {
-        router.get(route('accounts.paid-service-approvals.index'), { status: s }, { preserveScroll: true, preserveState: true });
+        router.get(route('accounts.paid-service-approvals.index'), { ...filters, status: s }, { preserveScroll: true, preserveState: true });
     }
 
     function approve(sub) {
@@ -77,6 +78,13 @@ export default function PaidServiceApprovalsIndex({ submissions, counts, filters
                         );
                     })}
                 </div>
+
+                <FilterBar routeName="accounts.paid-service-approvals.index" filters={filters} fields={[
+                    { type: 'search', name: 'search', placeholder: 'Code, lead, service…' },
+                    { type: 'select', name: 'payment_method', placeholder: 'All methods', options: [{ value: 'cash', label: 'Cash' }, { value: 'bank_transfer', label: 'Bank transfer' }, { value: 'cheque', label: 'Cheque' }, { value: 'bkash', label: 'bKash' }, { value: 'nagad', label: 'Nagad' }, { value: 'rocket', label: 'Rocket' }, { value: 'other', label: 'Other' }] },
+                    { type: 'date', name: 'from', label: 'From' },
+                    { type: 'date', name: 'to', label: 'To' },
+                ]} />
 
                 {/* Table */}
                 <div className="card overflow-hidden">

@@ -23,6 +23,7 @@ export default function MyExpensesIndex({
     filters = {},
     counts = {},
     myProjects = [],
+    anyProject = false,
     filterProjects = [],
     expenseCategories = [],
     expenseHeads = [],
@@ -47,7 +48,8 @@ export default function MyExpensesIndex({
         form.reset();
         form.clearErrors();
         form.setData('expense_date', new Date().toISOString().substring(0, 10));
-        form.setData('project_id', myProjects[0]?.id ?? '');
+        // With every project listed, a preselected one is easily charged by mistake
+        form.setData('project_id', anyProject ? '' : (myProjects[0]?.id ?? ''));
         form.setData('account_head_id', expenseHeads[0]?.id ?? '');
         setUi(s => ({ ...s, modalOpen: true }));
     }
@@ -84,7 +86,9 @@ export default function MyExpensesIndex({
                     <div className="card p-4 flex items-center gap-3 bg-amber-50 border border-amber-200">
                         <ExclamationCircleIcon className="w-5 h-5 text-amber-600 flex-shrink-0" />
                         <div className="text-sm text-amber-800">
-                            You're not assigned as Site Engineer on any active project yet. Ask an admin to assign you to a project before submitting expenses.
+                            {anyProject
+                                ? 'There is no active project yet. Create a project before submitting expenses.'
+                                : "You're not assigned as Site Engineer on any active project yet. Ask an admin to assign you to a project before submitting expenses."}
                         </div>
                     </div>
                 )}
@@ -203,7 +207,7 @@ export default function MyExpensesIndex({
                         This will be submitted for accountant approval. Once approved, it gets posted to the ledger. Pending entries can be reviewed, approved, or rejected.
                     </p>
 
-                    <FormField label="Project" required error={form.errors.project_id} hint="Only projects you're assigned to">
+                    <FormField label="Project" required error={form.errors.project_id} hint={anyProject ? 'All active projects' : "Only projects you're assigned to"}>
                         <SearchSelect className="form-input" value={form.data.project_id} onChange={e => form.setData('project_id', e.target.value)}>
                             <option value="">Select project…</option>
                             {myProjects.map(p => <option key={p.id} value={p.id}>{p.code ? `${p.code} — ` : ''}{p.name}</option>)}

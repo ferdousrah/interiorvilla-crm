@@ -6,7 +6,9 @@ use App\Models\AccountHead;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Project;
+use App\Models\User;
 use App\Services\CodeGeneratorService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -57,12 +59,11 @@ class MyExpensesController extends Controller
                 'rejected' => (int) ($counts['rejected'] ?? 0),
                 'total'    => (int) $counts->sum(),
             ],
-            // Projects this user is assigned to (as Site Engineer)
-            'myProjects' => Project::where('site_engineer_id', $user->id)
-                ->whereNotIn('status', ['completed', 'cancelled'])
+            'myProjects' => $this->chargeableProjects($user)
                 ->select('id', 'name', 'code')
                 ->orderBy('name')
                 ->get(),
+            'anyProject' => $this->canChargeAnyProject($user),
             'expenseCategories' => ExpenseCategory::where('is_active', true)
                 ->orderBy('sort_order')->orderBy('name')
                 ->get(['id', 'name']),
@@ -89,13 +90,10 @@ class MyExpensesController extends Controller
             'receipt_path'        => 'nullable|string',
         ]);
 
-        // Verify the site engineer is actually assigned to the project they're charging
-        $assigned = Project::where('id', $validated['project_id'])
-            ->where('site_engineer_id', $user->id)
-            ->exists();
-
-        if (!$assigned) {
-            return back()->withErrors(['project_id' => 'You can only submit expenses for projects where you are the assigned Site Engineer.'])->withInput();
+        if (!$this->chargeableProjects($user)->whereKey($validated['project_id'])->exists()) {
+            return back()->withErrors(['project_id' => $this->canChargeAnyProject($user)
+                ? 'Expenses can only be submitted for active projects.'
+                : 'You can only submit expenses for active projects where you are the assigned Site Engineer.'])->withInput();
         }
 
         // paid_from defaults to Cash in Hand (account code 1001). Accountant can
@@ -112,5 +110,17 @@ class MyExpensesController extends Controller
         ]));
 
         return back()->with('success', 'Expense submitted for approval.');
+    }
+
+    /** Admin and accounts may charge any active project, others only the ones they are Site Engineer on. */
+    private function chargeableProjects(User $user): Builder
+    {
+        return Project::whereNotIn('status', ['completed', 'cancelled'])
+            ->when(!$this->canChargeAnyProject($user), fn ($q) => $q->where('site_engineer_id', $user->id));
+    }
+
+    private function canChargeAnyProject(User $user): bool
+    {
+        return $user->hasAnyRole(['admin', 'accounts']) || $user->can('approve.expenses');
     }
 }

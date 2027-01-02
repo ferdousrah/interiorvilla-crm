@@ -69,7 +69,7 @@ const SECTIONS = [
         items: [
             { q: 'How is a project created?', a: 'Most projects are auto-created when an approved quotation is converted. You can also create one manually under Projects → "+ New Project".' },
             { q: 'What are project phases?', a: 'Reorderable stages within a project (Planning, Execution, Finishing, etc.) — drag to reorder, mark as complete, track progress.' },
-            { q: 'How do site engineers submit expenses?', a: 'My Expenses → "+ Add Expense". Site engineers see only their own expenses; admin/accounts approve them.' },
+            { q: 'How do site engineers submit expenses?', a: 'My Expenses → "+ Submit Expense". Site engineers can pick only projects they are assigned to; admin/accounts can pick any active project, and approve the expenses.' },
         ],
     },
     {
